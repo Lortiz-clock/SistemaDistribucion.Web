@@ -312,7 +312,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                 </div>
 
                 <label className="form-label fw-semibold">
-                  L?neas del pedido ({lineas.length})
+                  Líneas del pedido ({lineas.length})
                 </label>
                 {lineas.length === 0 ? (
                   <div className="text-center text-muted py-3 border rounded small">

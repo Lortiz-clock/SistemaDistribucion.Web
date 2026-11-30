@@ -139,12 +139,12 @@ export default function MisEntregasPage() {
     <tr key={p.codigoPedido}>
       <td data-label="Pedido">{p.codigoPedido}</td>
       <td data-label="Cliente">{p.nombreCliente}</td>
-      <td data-label="Direccion">{p.direccion}</td>
-      <td data-label="Ubicacion">{p.latitud && p.longitud ? <a href={`https://waze.com/ul?ll=${p.latitud},${p.longitud}&navigate=yes`} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-info" title="Navegar con Waze"><Navigation size={14} /></a> : ''}</td>
+      <td data-label="Dirección">{p.direccion}</td>
+      <td data-label="Ubicación">{p.latitud && p.longitud ? <a href={`https://waze.com/ul?ll=${p.latitud},${p.longitud}&navigate=yes`} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-info" title="Navegar con Waze"><Navigation size={14} /></a> : ''}</td>
       <td data-label="Total" className="text-end">Q {Number(p.totalVenta).toFixed(2)}</td>
       <td data-label="Estado"><span className={`badge ${p.codigoEstadoPedido === 4 ? 'text-bg-warning' : p.codigoEstadoPedido === 7 ? 'text-bg-success' : p.codigoEstadoPedido === 6 ? 'text-bg-danger' : 'text-bg-secondary'}`}>{p.nombreEstado}</span></td>
       <td data-label="Detalle"><button className="btn btn-sm btn-outline-primary" onClick={() => void verDetalle(p.codigoPedido)}>{abierto === p.codigoPedido ? 'Ocultar' : 'Ver detalle'}</button></td>
-      <td data-label="Accion" className="col-acciones">
+      <td data-label="Acción" className="col-acciones">
         {p.codigoEstadoPedido === 4 && <div className="d-flex gap-1 flex-wrap">
           <button className="btn btn-sm btn-success" disabled={procesando === p.codigoPedido} onClick={() => void entregar(p.codigoPedido)}>{procesando === p.codigoPedido ? '...' : 'Entregado'}</button>
           <button className="btn btn-sm btn-outline-danger" disabled={procesando === p.codigoPedido} onClick={() => abrirRechazo(p.codigoPedido)}>Rechazado</button>
@@ -160,7 +160,7 @@ export default function MisEntregasPage() {
         <div className="fw-semibold mb-2">Detalle pedido #{p.codigoPedido}</div>
         {cargandoDetalle === p.codigoPedido ? <div className="text-muted">Cargando detalle...</div> :
           <div className="table-responsive"><table className="table table-sm mb-0 bg-white"><thead><tr><th>Producto</th><th className="text-end">Cantidad</th><th className="text-end">Precio</th><th className="text-end">Subtotal</th></tr></thead><tbody>
-            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td>{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td className="text-end">{d.cantidad}</td><td className="text-end">Q {Number(d.precioVenta).toFixed(2)}</td><td className="text-end">Q {(Number(d.cantidad) * Number(d.precioVenta)).toFixed(2)}</td></tr>)}
+            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td data-label="Cantidad" className="text-end">{d.cantidad}</td><td data-label="Precio" className="text-end">Q {Number(d.precioVenta).toFixed(2)}</td><td data-label="Subtotal" className="text-end">Q {(Number(d.cantidad) * Number(d.precioVenta)).toFixed(2)}</td></tr>)}
             {!detalles[p.codigoPedido]?.length && <tr><td colSpan={4} className="text-muted sin-registros">Sin detalle</td></tr>}
           </tbody></table></div>}
       </div>
@@ -182,7 +182,7 @@ export default function MisEntregasPage() {
           <td data-label="Entregados" className="text-end"><span className="badge text-bg-success">{r.entregados}</span></td>
           <td data-label="Rechazados" className="text-end"><span className="badge text-bg-danger">{r.rechazados}</span></td>
           <td data-label="Total" className="text-end">{r.total}</td>
-          <td data-label="Accion" className="col-acciones text-end"><div className="d-flex justify-content-end"><button className="btn btn-sm btn-primary" onClick={() => void verEntregasRep(r.repartidor.codigoRepartidor)}>Ver entregas</button></div></td>
+          <td data-label="Acción" className="col-acciones text-end"><div className="d-flex justify-content-end"><button className="btn btn-sm btn-primary" onClick={() => void verEntregasRep(r.repartidor.codigoRepartidor)}>Ver entregas</button></div></td>
         </tr>)}
         {!repartidores.length && <tr><td colSpan={6} className="text-muted sin-registros">No hay repartidores activos.</td></tr>}
       </tbody></table></div>}
@@ -231,7 +231,7 @@ export default function MisEntregasPage() {
 
     <div className="card mb-3"><div className="card-header fw-semibold">Pendientes de entregar</div>
       <div className="table-responsive"><table className="table table-sm align-middle mb-0">
-        <thead><tr><th>Pedido</th><th>Cliente</th><th>Direccion</th><th>Ubicacion</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Accion</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
         <tbody>
           {pendientes.map(renderFila)}
           {!pendientes.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos pendientes.</td></tr>}
@@ -241,7 +241,7 @@ export default function MisEntregasPage() {
 
     <div className="card"><div className="card-header fw-semibold">Entregados y rechazados</div>
       <div className="table-responsive"><table className="table table-sm align-middle mb-0">
-        <thead><tr><th>Pedido</th><th>Cliente</th><th>Direccion</th><th>Ubicacion</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Accion</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
         <tbody>
           {atendidos.map(renderFila)}
           {!atendidos.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos entregados o rechazados.</td></tr>}

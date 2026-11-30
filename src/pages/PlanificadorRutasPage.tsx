@@ -149,7 +149,7 @@ function FilaDisponible({ cliente, marcado, onAlternar }: FilaDisponibleProps) {
         style={{ cursor: 'grab', minWidth: 0 }}
       >
         <div className="fw-semibold text-truncate">{cliente.nombre}</div>
-        <small className="text-muted d-block text-truncate">{cliente.direccion || 'Sin direcci?n'}</small>
+        <small className="text-muted d-block text-truncate">{cliente.direccion || 'Sin dirección'}</small>
       </label>
     </li>
   )

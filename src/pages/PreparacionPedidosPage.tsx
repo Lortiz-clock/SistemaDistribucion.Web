@@ -1,8 +1,17 @@
 import { useEffect, useState, useCallback } from 'react'
+import { jsPDF } from 'jspdf'
+import autoTable, { type CellHookData } from 'jspdf-autotable'
 import { confirmarPreparado, obtenerPreparacion } from '../services/operacionesPedidoService'
-import { buscarPedido } from '../services/pedidosService'
+import { buscarPedido, obtenerProductosConStock } from '../services/pedidosService'
+import { CrearPedidoModal } from '../components/CrearPedidoModal'
+import { tienePermiso } from '../utils/permisos'
+import { formatoFecha, formatoQuetzales } from '../utils/formato'
+import type { PedidoBuscar } from '../interfaces/PedidoBuscar'
 import type { PedidoOperacion } from '../interfaces/OperacionesPedido'
 import type { PedidoDetalle } from '../interfaces/PedidoConsulta'
+
+const formatoHora = (valor: string) =>
+  new Date(valor).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })
 
 export default function PreparacionPedidosPage() {
   const [items, setItems] = useState<PedidoOperacion[]>([])
@@ -10,6 +19,10 @@ export default function PreparacionPedidosPage() {
   const [abierto, setAbierto] = useState<number | null>(null)
   const [cargandoDetalle, setCargandoDetalle] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
+  const [generandoPdf, setGenerandoPdf] = useState(false)
+  const [pedidoParaEditar, setPedidoParaEditar] = useState<PedidoBuscar | null>(null)
+  const [editarAbierto, setEditarAbierto] = useState(false)
+  const puedeEditar = tienePermiso('/dashboard/preparacion', 'permiteEditar')
 
   const cargar = useCallback(async () => {
     const r = await obtenerPreparacion()
@@ -38,9 +51,138 @@ export default function PreparacionPedidosPage() {
     await cargar()
   }
 
+  const imprimirPendientes = async () => {
+    if (!items.length) { setMsg('No hay pedidos pendientes de preparación.'); return }
+    setGenerandoPdf(true)
+    setMsg('')
+    try {
+      const pedidos: PedidoBuscar[] = []
+      for (const p of items) {
+        const r = await buscarPedido(p.codigoPedido)
+        if (!r.exito || !r.datos) { setMsg(r.mensaje || `No se pudo cargar el pedido ${p.codigoPedido}.`); return }
+        if ((r.datos.detalle || []).length) pedidos.push(r.datos)
+      }
+      if (!pedidos.length) { setMsg('Los pedidos no tienen productos para imprimir.'); return }
+
+      const productos = await obtenerProductosConStock()
+      const unidadesPorProducto = new Map<number, number>()
+      if (productos.exito && productos.datos) {
+        for (const producto of productos.datos) unidadesPorProducto.set(producto.codigoProducto, producto.unidadesCaja)
+      }
+
+      const doc = new jsPDF({ unit: 'cm', format: 'a4' })
+      const docConTabla = doc as typeof doc & { lastAutoTable?: { finalY: number } }
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      let separador = ''
+      while (doc.getTextWidth(separador) < 17) separador += '-'
+      const margenArriba = 2
+      const margenAbajo = 2
+      const limiteAbajo = 29.7 - margenAbajo
+      const bordesGuion = (data: CellHookData) => {
+        const { cell } = data
+        doc.setDrawColor(150)
+        doc.setLineWidth(0.03)
+        doc.setLineDashPattern([0.12, 0.08], 0)
+        doc.line(cell.x, cell.y, cell.x + cell.width, cell.y)
+        doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height)
+        doc.line(cell.x, cell.y, cell.x, cell.y + cell.height)
+        doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height)
+        doc.setLineDashPattern([], 0)
+      }
+      let y = margenArriba
+
+      pedidos.forEach((pedido, indice) => {
+        if (y + 5 > limiteAbajo) { doc.addPage(); y = margenArriba }
+        const h = pedido.encabezado
+        doc.setFont('helvetica', 'normal')
+        if (indice > 0) {
+          doc.setFontSize(8)
+          doc.text(separador, 2, y)
+          y += 0.6
+        }
+        doc.setFontSize(10)
+        doc.text(`Fecha: ${formatoFecha(h.fechaPedido)}`, 2, y + 0.8)
+        doc.text(`Nombre: ${h.nombreCliente || '-'}`, 2, y + 1.6)
+        doc.text(`Dirección: ${h.direccion || '-'}`, 2, y + 2.4)
+        doc.text(`NIT: ${h.nit || '-'}`, 2, y + 3.2)
+        doc.text(`Pedido número: ${h.codigoPedido}`, 19, y + 0.8, { align: 'right' })
+        doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 19, y + 1.6, { align: 'right' })
+        y += 4
+
+        const filas = (pedido.detalle || []).map(d => {
+          const unidadesCaja = d.unidadesCaja || unidadesPorProducto.get(d.codigoProducto) || 0
+          const esCaja = unidadesCaja > 1 && d.cantidad >= unidadesCaja && d.cantidad % unidadesCaja === 0
+          const cantidad = esCaja ? d.cantidad / unidadesCaja : d.cantidad
+          const precio = Number(d.precioVenta)
+          return [
+            String(cantidad),
+            esCaja ? 'Caja' : 'Unidad',
+            d.nombreProducto || `Producto ${d.codigoProducto}`,
+            formatoQuetzales(precio),
+            formatoQuetzales(d.cantidad * precio)
+          ]
+        })
+
+        autoTable(doc, {
+          head: [['Cantidad', 'Medida', 'Descripción', 'Precio', 'Total']],
+          body: filas,
+          startY: y,
+          margin: { left: 2, right: 2, top: margenArriba, bottom: margenAbajo },
+          theme: 'plain',
+          styles: { fontSize: 8, cellPadding: 0.15 },
+          headStyles: { fontStyle: 'bold', fontSize: 8, halign: 'center', textColor: 0 },
+          columnStyles: {
+            0: { cellWidth: 2.2, halign: 'center' },
+            1: { cellWidth: 2.2, halign: 'center' },
+            2: { cellWidth: 3 },
+            3: { cellWidth: 4.6, halign: 'right' },
+            4: { cellWidth: 5, halign: 'right' }
+          },
+          didDrawCell: bordesGuion
+        })
+        y = (docConTabla.lastAutoTable?.finalY ?? y) + 0.9
+        if (indice === pedidos.length - 1 && pedidos.length > 1) {
+          if (y + 0.6 > limiteAbajo) { doc.addPage(); y = margenArriba }
+          doc.setFontSize(8)
+          doc.text(separador, 2, y)
+        }
+      })
+      doc.save(`preparacion-${new Date().toISOString().slice(0, 10)}.pdf`)
+    } catch {
+      setMsg('No se pudo generar el PDF.')
+    } finally {
+      setGenerandoPdf(false)
+    }
+  }
+
+  const abrirEdicion = async (codigoPedido: number) => {
+    const r = await buscarPedido(codigoPedido)
+    if (r.exito && r.datos) { setPedidoParaEditar(r.datos); setEditarAbierto(true) }
+    else setMsg(r.mensaje || 'No se pudo cargar el pedido para editar.')
+  }
+
+  const cerrarEdicion = () => {
+    setEditarAbierto(false)
+    setPedidoParaEditar(null)
+  }
+
+  const trasEditar = async () => {
+    const codigo = pedidoParaEditar?.encabezado.codigoPedido
+    cerrarEdicion()
+    setAbierto(null)
+    if (codigo) setDetalles(prev => { const n = { ...prev }; delete n[codigo]; return n })
+    await cargar()
+  }
+
   return (
     <div className="container-fluid">
-      <h3>Preparacion de pedidos</h3>
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <h3 className="mb-0">Preparación de pedidos</h3>
+        <button className="btn btn-outline-primary btn-sm" onClick={() => void imprimirPendientes()} disabled={generandoPdf || !items.length}>
+          {generandoPdf ? 'Generando...' : 'Imprimir preparación/envíos'}
+        </button>
+      </div>
       {msg && <div className="alert alert-info py-2">{msg}</div>}
       <div className="table-responsive" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
         <table className="table table-sm table-hover align-middle">
@@ -61,6 +203,7 @@ export default function PreparacionPedidosPage() {
                     <button className="btn btn-sm btn-outline-secondary" onClick={() => void verDetalle(p.codigoPedido)}>
                       {abierto === p.codigoPedido ? 'Ocultar' : 'Ver productos'}
                     </button>
+                    {p.codigoEstadoPedido === 2 && puedeEditar && <button className="btn btn-sm btn-outline-warning" onClick={() => void abrirEdicion(p.codigoPedido)}>Editar productos</button>}
                     {p.codigoEstadoPedido === 2 && <button className="btn btn-sm btn-primary" onClick={() => void confirmar(p.codigoPedido)}>Confirmar preparado</button>}
                   </td>
                 </tr>
@@ -73,10 +216,10 @@ export default function PreparacionPedidosPage() {
                           <tbody>
                             {(detalles[p.codigoPedido] || []).map(d => (
                               <tr key={d.codigoPedidoDetalle}>
-                                <td>{d.nombreProducto || `Producto ${d.codigoProducto}`}</td>
-                                <td className="text-end">{d.cantidad}</td>
-                                <td className="text-end">{Number(d.precioVenta).toFixed(2)}</td>
-                                <td>{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : <span className="badge text-bg-success">OK</span>}</td>
+                                <td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td>
+                                <td data-label="Cantidad" className="text-end">{d.cantidad}</td>
+                                <td data-label="Precio" className="text-end">{Number(d.precioVenta).toFixed(2)}</td>
+                                <td data-label="Faltante">{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : <span className="badge text-bg-success">OK</span>}</td>
                               </tr>
                             ))}
                             {!detalles[p.codigoPedido]?.length && <tr><td colSpan={4} className="text-muted">Sin detalle</td></tr>}
@@ -88,10 +231,20 @@ export default function PreparacionPedidosPage() {
                 )}
               </>
             ))}
-            {!items.length && <tr><td colSpan={7} className="text-muted">No hay pedidos en preparacion</td></tr>}
+            {!items.length && <tr><td colSpan={7} className="text-muted">No hay pedidos en preparación</td></tr>}
           </tbody>
         </table>
       </div>
+
+      {editarAbierto && pedidoParaEditar && (
+        <CrearPedidoModal
+          codigoCliente={pedidoParaEditar.encabezado.codigoCliente}
+          nombreCliente={pedidoParaEditar.encabezado.nombreCliente}
+          pedidoExistente={pedidoParaEditar}
+          onClose={cerrarEdicion}
+          onExito={() => void trasEditar()}
+        />
+      )}
     </div>
   )
 }

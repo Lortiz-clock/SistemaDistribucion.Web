@@ -372,7 +372,7 @@ export default function PedidosPage() {
             <div className="card-body">
               <div className="row g-3">
                 <div className="col-sm-6">
-                  <p className="mb-1"><strong>Cliente:</strong> {pedidoParaEditar.encabezado.codigoCliente}</p>
+                  <p className="mb-1"><strong>Cliente:</strong> {clientes.find(c => c.codigoCliente === pedidoParaEditar.encabezado.codigoCliente)?.nombreCliente || `Cliente ${pedidoParaEditar.encabezado.codigoCliente}`}</p>
                   <p className="mb-1"><strong>Fecha pedido:</strong> {pedidoParaEditar.encabezado.fechaPedido}</p>
                 </div>
                 <div className="col-sm-6">
@@ -714,17 +714,17 @@ export default function PedidosPage() {
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header bg-danger text-white">
-                <h5 className="modal-title">Cierre de venta del d?a</h5>
+                <h5 className="modal-title">Cierre de venta del día</h5>
                 <button type="button" className="btn-close btn-close-white" onClick={() => setCierreAbierto(false)} disabled={cerrando} />
               </div>
               <div className="modal-body">
                 <p className="mb-2">
-                  ?Confirmas el cierre de venta del <strong>{new Date().toISOString().split('T')[0]}</strong>
+                  ¿Confirmas el cierre de venta del <strong>{new Date().toISOString().split('T')[0]}</strong>
                   {codigoEmpleado > 0 ? <> (Empleado <strong>{codigoEmpleado}</strong>)</> : ''}?
                 </p>
                 <div className="alert alert-warning mb-0">
                   <Power size={16} className="me-1" />
-                  Al cerrar la venta del d?a, los pedidos pasar?n a <strong>"En preparaci?n"</strong> y no podr?s ingresar m?s pedidos para esta fecha.
+                  Al cerrar la venta del día, los pedidos pasarán a <strong>"En preparación"</strong> y no podrás ingresar más pedidos para esta fecha.
                 </div>
               </div>
               <div className="modal-footer">

@@ -79,7 +79,7 @@ function ReporteInventarioPage() {
       <div className="mb-2">
         <input
           className="form-control"
-          placeholder="Buscar producto por nombre o c?digo..."
+          placeholder="Buscar producto por nombre o código..."
           value={busquedaProducto}
           onChange={e => setBusquedaProducto(e.target.value)}
         />
@@ -87,7 +87,7 @@ function ReporteInventarioPage() {
       <div className="table-responsive" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
         <table className="table table-bordered table-striped mb-0">
           <thead className="table-light" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
-            <tr><th>C?digo</th><th>Producto</th><th className="text-end">Cantidad total</th><th className="text-center">Bodegas</th><th className="text-end">Costo promedio</th><th className="text-end">Valor total</th><th>Vencimiento m?s pr?ximo</th></tr>
+            <tr><th>Código</th><th>Producto</th><th className="text-end">Cantidad total</th><th className="text-center">Bodegas</th><th className="text-end">Costo promedio</th><th className="text-end">Valor total</th><th>Vencimiento más próximo</th></tr>
           </thead>
           <tbody>
             {(() => {

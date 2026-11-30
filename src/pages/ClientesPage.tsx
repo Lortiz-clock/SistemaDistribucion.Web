@@ -146,7 +146,7 @@ export default function ClientesPage() {
               type="text"
               className="form-control"
               style={{ flex: '1 1 260px' }}
-              placeholder="Buscar por nombre, NIT, dirección o referencia..."
+              placeholder="Buscar por nombre, NIT, teléfono, dirección o referencia..."
               value={busqueda}
               onChange={(e) => cambiarBusqueda(e.target.value)}
             />
@@ -208,6 +208,7 @@ export default function ClientesPage() {
                     Nombre {orden === 'asc' ? '▲' : '▼'}
                   </th>
                   <th>NIT</th>
+                  <th>Teléfono</th>
                   <th>Dirección</th>
                   <th>Referencia</th>
                   <th>Ubicación</th>
@@ -228,8 +229,8 @@ export default function ClientesPage() {
                       <td>{c.nombre}</td>
                       <td>{c.nit || 'CF'}</td>
                       <td>{c.telefono || '-'}</td>
-                      <td>{c.direccion}</td>
-                      <td>{c.referencia}</td>
+                      <td>{c.direccion || '-'}</td>
+                      <td>{c.referencia || '-'}</td>
                       <td>
                         {tieneUbicacion(c) ? (
                           <>

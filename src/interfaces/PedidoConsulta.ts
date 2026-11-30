@@ -2,6 +2,8 @@ export interface PedidoConsulta {
   codigoPedido: number
   codigoCliente: number
   nombreCliente: string
+  nit?: string | null
+  direccion?: string | null
   codigoEmpleado: number
   fechaPedido: string
   fechaVenta: string
@@ -24,6 +26,7 @@ export interface PedidoDetalle {
   codigoPedidoDetalle: number
   codigoProducto: number
   nombreProducto: string
+  unidadesCaja?: number
   codigoProductoBodega: number | null
   cantidad: number
   cantidadEntregada: number | null

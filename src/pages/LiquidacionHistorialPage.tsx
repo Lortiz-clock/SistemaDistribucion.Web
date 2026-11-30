@@ -28,7 +28,7 @@ export default function LiquidacionHistorialPage() {
     {msg && <div className="alert alert-info py-2">{msg}</div>}
     <div className="card mb-3"><div className="card-body">
       <div className="table-responsive"><table className="table table-sm align-middle mb-0">
-        <thead className="table-light"><tr><th>#</th><th>Fecha</th><th>Nota carga</th><th>Repartidor</th><th>Usuario</th><th className="text-end">Pedidos</th><th className="text-end">Efectivo</th><th className="text-end">Dep?sitos</th><th className="text-end">Gastos</th><th className="text-end">Liquidado</th><th></th></tr></thead>
+        <thead className="table-light"><tr><th>#</th><th>Fecha</th><th>Nota carga</th><th>Repartidor</th><th>Usuario</th><th className="text-end">Pedidos</th><th className="text-end">Efectivo</th><th className="text-end">Depósitos</th><th className="text-end">Gastos</th><th className="text-end">Liquidado</th><th></th></tr></thead>
         <tbody>
           {items.map(h => <tr key={h.codigoLiquidacion}>
             <td>{h.codigoLiquidacion}</td><td>{new Date(h.fechaLiquidacion).toLocaleDateString()}</td><td>{h.codigoDespacho || h.despachos || '-'}</td><td>{h.nombreRepartidor || '-'}</td><td>{h.usuarioLiquida || `#${h.codigoUsuario}`}</td>
@@ -41,8 +41,8 @@ export default function LiquidacionHistorialPage() {
     </div></div>
 
     {detalle && <div className="card"><div className="card-body">
-      <div className="d-flex justify-content-between align-items-center mb-2"><h5 className="mb-0">Detalle liquidaci?n #{detalle.codigoLiquidacion}</h5><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalle(null)}>Cerrar</button></div>
-      <div className="small text-muted mb-3">Nota carga: {detalle.codigoDespacho || '-'} ? Repartidor: {detalle.nombreRepartidor || '-'} ? Usuario: {detalle.usuarioLiquida || `#${detalle.codigoUsuario}`} ? Fecha: {new Date(detalle.fechaLiquidacion).toLocaleDateString()}</div>
+      <div className="d-flex justify-content-between align-items-center mb-2"><h5 className="mb-0">Detalle liquidación #{detalle.codigoLiquidacion}</h5><button className="btn btn-sm btn-outline-secondary" onClick={() => setDetalle(null)}>Cerrar</button></div>
+      <div className="small text-muted mb-3">Nota carga: {detalle.codigoDespacho || '-'} · Repartidor: {detalle.nombreRepartidor || '-'} · Usuario: {detalle.usuarioLiquida || `#${detalle.codigoUsuario}`} · Fecha: {new Date(detalle.fechaLiquidacion).toLocaleDateString()}</div>
       <div className="row g-3">
         <div className="col-12 col-lg-6">
           <h6>Pedidos</h6>
@@ -50,21 +50,21 @@ export default function LiquidacionHistorialPage() {
             {detalle.pedidos.map(p => <tr key={p.codigoPedido}><td>{p.codigoPedido}</td><td>{p.nombreCliente}</td><td>{p.nombreEstado}</td><td className="text-end">{q(p.totalEntregado)}</td><td className="text-end">{q(p.totalRechazado)}</td></tr>)}
           </tbody></table>
           <h6>Gastos</h6>
-          <table className="table table-sm"><thead><tr><th>Descripci?n</th><th className="text-end">Monto</th></tr></thead><tbody>
+          <table className="table table-sm"><thead><tr><th>Descripción</th><th className="text-end">Monto</th></tr></thead><tbody>
             {detalle.gastos.map((g,i)=><tr key={i}><td>{g.descripcion}</td><td className="text-end">{q(g.monto)}</td></tr>)}
             {!detalle.gastos.length && <tr><td colSpan={2} className="text-muted">Sin gastos</td></tr>}
           </tbody></table>
         </div>
         <div className="col-12 col-lg-6">
           <h6>Efectivo</h6>
-          <table className="table table-sm"><thead><tr><th>Denominaci?n</th><th className="text-end">Cant.</th><th className="text-end">Subtotal</th></tr></thead><tbody>
+          <table className="table table-sm"><thead><tr><th>Denominación</th><th className="text-end">Cant.</th><th className="text-end">Subtotal</th></tr></thead><tbody>
             {detalle.efectivo.map((e,i)=><tr key={i}><td>{q(e.denominacion)} <small className="text-muted">{e.tipo}</small></td><td className="text-end">{e.cantidad}</td><td className="text-end">{q(e.subtotal)}</td></tr>)}
             {!detalle.efectivo.length && <tr><td colSpan={3} className="text-muted">Sin efectivo</td></tr>}
           </tbody></table>
-          <h6>Dep?sitos</h6>
+          <h6>Depósitos</h6>
           <table className="table table-sm"><thead><tr><th>Banco</th><th>Boleta</th><th className="text-end">Monto</th></tr></thead><tbody>
             {detalle.depositos.map((d,i)=><tr key={i}><td>{d.banco}</td><td>{d.numeroBoleta}</td><td className="text-end">{q(d.monto)}</td></tr>)}
-            {!detalle.depositos.length && <tr><td colSpan={3} className="text-muted">Sin dep?sitos</td></tr>}
+            {!detalle.depositos.length && <tr><td colSpan={3} className="text-muted">Sin depósitos</td></tr>}
           </tbody></table>
         </div>
       </div>
@@ -74,7 +74,7 @@ export default function LiquidacionHistorialPage() {
         <div><span className="text-muted">Gastos:</span> <strong>{q(detalle.totalGastos)}</strong></div>
         <div><span className="text-muted">Liquidado:</span> <strong>{q(detalle.totalLiquidado)}</strong></div>
         <div><span className="text-muted">Efectivo:</span> <strong>{q(detalle.efectivo.reduce((a,e)=>a+Number(e.subtotal||0),0))}</strong></div>
-        <div><span className="text-muted">Dep?sitos:</span> <strong>{q(detalle.depositos.reduce((a,d)=>a+Number(d.monto||0),0))}</strong></div>
+        <div><span className="text-muted">Depósitos:</span> <strong>{q(detalle.depositos.reduce((a,d)=>a+Number(d.monto||0),0))}</strong></div>
       </div>
     </div></div>}
   </div>

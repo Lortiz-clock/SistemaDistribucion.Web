@@ -204,7 +204,7 @@ export default function EditarClientePage() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label fw-bold">Tel?fono</label>
+                  <label className="form-label fw-bold">Teléfono</label>
                   <input
                     type="text"
                     className="form-control"

@@ -249,13 +249,13 @@ function RecepcionPage() {
     try {
       const respuesta = await cerrarRecepcion(codigoRecepcion)
       if (respuesta.exito) {
-        setMensaje('Recepci?n cerrada. Inventario actualizado.')
+        setMensaje('Recepción cerrada. Inventario actualizado.')
         setExito(true)
         setVista('listado')
         setRecepcion(null)
         await cargarOrdenes()
       } else {
-        setMensaje(respuesta.mensaje || 'No se pudo cerrar la recepci?n.')
+        setMensaje(respuesta.mensaje || 'No se pudo cerrar la recepción.')
         setExito(false)
       }
     } catch {
@@ -273,12 +273,12 @@ function RecepcionPage() {
         setRecepcion(null)
         setDetalles([])
         setCodigoRecepcion(0)
-        setMensaje('Recepci?n cancelada. La orden volvi? a Pendiente.')
+        setMensaje('Recepción cancelada. La orden volvió a Pendiente.')
         setExito(true)
         setVista('listado')
         await cargarOrdenes()
       } else {
-        setMensaje(respuesta.mensaje || 'No se pudo cancelar la recepci?n.')
+        setMensaje(respuesta.mensaje || 'No se pudo cancelar la recepción.')
         setExito(false)
       }
     } catch {
@@ -652,17 +652,17 @@ function RecepcionPage() {
 
       <ConfirmarModal
         visible={confirmarCerrar}
-        titulo="Cerrar recepci?n"
-        mensaje="?Cerrar la recepci?n? Los productos autorizados ingresar?n a bodega."
-        textoAceptar="Cerrar recepci?n"
+        titulo="Cerrar recepción"
+        mensaje="¿Cerrar la recepción? Los productos autorizados ingresarán a bodega."
+        textoAceptar="Cerrar recepción"
         onAceptar={cerrar}
         onCancelar={() => setConfirmarCerrar(false)}
       />
       <ConfirmarModal
         visible={confirmarCancelar}
-        titulo="Cancelar recepci?n"
-        mensaje="?Cancelar la recepci?n? Se perder?n los registros y la orden volver? a Pendiente."
-        textoAceptar="Cancelar recepci?n"
+        titulo="Cancelar recepción"
+        mensaje="¿Cancelar la recepción? Se perderán los registros y la orden volver? a Pendiente."
+        textoAceptar="Cancelar recepción"
         claseAceptar="btn-danger"
         onAceptar={cancelar}
         onCancelar={() => setConfirmarCancelar(false)}
@@ -670,7 +670,7 @@ function RecepcionPage() {
       <ConfirmarModal
         visible={!!confirmarRechazo}
         titulo="Rechazar producto"
-        mensaje="?Rechazar este producto? No ingresar? a bodega."
+        mensaje="¿Rechazar este producto? No ingresará a bodega."
         textoAceptar="Rechazar"
         claseAceptar="btn-danger"
         onAceptar={() => { if (confirmarRechazo) { resolver(confirmarRechazo.codigo, confirmarRechazo.precio, false); setConfirmarRechazo(null) } }}

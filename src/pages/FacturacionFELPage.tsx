@@ -25,7 +25,7 @@ function facturaHtml(f: FacturaFELImpresion) {
     <div class="row"><span class="lbl">DIRECCION:</span><span>${esc(f.direccionCliente || '')}</span></div>
     <div class="sep"></div>
     <table>
-      <thead><tr><th class="c" style="width:52px">Cant.</th><th>Descripci?n</th><th class="r" style="width:72px">Precio</th><th class="r" style="width:72px">Total</th></tr></thead>
+      <thead><tr><th class="c" style="width:52px">Cant.</th><th>Descripción</th><th class="r" style="width:72px">Precio</th><th class="r" style="width:72px">Total</th></tr></thead>
       <tbody>${filas || '<tr><td colspan="4">Sin detalle</td></tr>'}</tbody>
     </table>
     <div class="sep"></div>
@@ -68,11 +68,11 @@ export default function FacturacionFELPage() {
 
   return <div className="container-fluid">
     <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-      <div><h3 className="mb-0">Facturaci?n FEL</h3><p className="text-muted mb-0">Interno. Factura por pedido entregado; toma lotes contables. Proveedor FEL pendiente.</p></div>
+      <div><h3 className="mb-0">Facturación FEL</h3><p className="text-muted mb-0">Interno. Factura por pedido entregado; toma lotes contables. Proveedor FEL pendiente.</p></div>
       <button className="btn btn-outline-primary" onClick={() => void imprimir()} disabled={imprimiendo || items.length===0}>{imprimiendo ? 'Preparando...' : `Imprimir ${seleccion.length ? `(${seleccion.length})` : 'todas'}`}</button>
     </div>
     {msg && <div className="alert alert-info">{msg}</div>}
-    <div className="d-flex gap-2 mb-2"><input className="form-control" style={{ maxWidth: 220 }} type="number" placeholder="C?digo pedido" value={pedido || ''} onChange={e => setPedido(Number(e.target.value))} /><button className="btn btn-primary" onClick={() => void generar()} disabled={!pedido}>Generar FEL</button></div>
+    <div className="d-flex gap-2 mb-2"><input className="form-control" style={{ maxWidth: 220 }} type="number" placeholder="Código pedido" value={pedido || ''} onChange={e => setPedido(Number(e.target.value))} /><button className="btn btn-primary" onClick={() => void generar()} disabled={!pedido}>Generar FEL</button></div>
     <div className="table-responsive"><table className="table table-sm align-middle"><thead><tr><th><input type="checkbox" checked={items.length>0 && seleccion.length===items.length} onChange={todos} /></th><th>ID</th><th>Pedido</th><th>Fecha</th><th>Estado</th><th className="text-end">Total</th><th></th></tr></thead><tbody>
       {items.map(f => <tr key={f.codigoFacturaFEL}><td><input type="checkbox" checked={seleccion.includes(f.codigoFacturaFEL)} onChange={() => toggle(f.codigoFacturaFEL)} /></td><td>{f.codigoFacturaFEL}</td><td>{f.codigoPedido}</td><td>{new Date(f.fechaEmision).toLocaleString()}</td><td>{f.estado}</td><td className="text-end">Q {Number(f.total).toFixed(2)}</td><td><button className="btn btn-sm btn-outline-secondary" onClick={() => void imprimir([f.codigoFacturaFEL])}>Imprimir</button></td></tr>)}
     </tbody></table></div>

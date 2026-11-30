@@ -244,7 +244,7 @@ export default function DespachoCargaPage() {
                         <div style={{ position: 'relative', zIndex: 0, padding: '.5rem' }}>
                         {cargandoDetalle === p.codigoPedido ? <div className="text-muted">Cargando...</div> : (
                           <table className="table table-sm mb-0"><thead><tr><th>Producto</th><th className="text-end">Cantidad</th><th className="text-end">Precio</th><th>Faltante</th></tr></thead><tbody>
-                            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td>{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td className="text-end">{d.cantidad}</td><td className="text-end">{Number(d.precioVenta).toFixed(2)}</td><td>{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : 'OK'}</td></tr>)}
+                            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td data-label="Cantidad" className="text-end">{d.cantidad}</td><td data-label="Precio" className="text-end">{Number(d.precioVenta).toFixed(2)}</td><td data-label="Faltante">{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : 'OK'}</td></tr>)}
                             {!detalles[p.codigoPedido]?.length && <tr><td colSpan={4} className="text-muted">Sin detalle</td></tr>}
                           </tbody></table>
                         )}
