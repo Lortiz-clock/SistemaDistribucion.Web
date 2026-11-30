@@ -154,6 +154,23 @@ export default function LiquidacionPage() {
       <div className="col-12 col-xl-8">
         {!detalle && <div className="card mb-3"><div className="card-body text-muted">Selecciona una nota de carga para iniciar el cuadre.</div></div>}
 
+        {!!detalle?.novedades?.length && <div className="alert alert-warning py-2">
+          <div className="fw-semibold">Producto rechazado, favor de verificar</div>
+          <div className="table-responsive mt-2"><table className="table table-sm mb-0"><thead><tr><th>Pedido</th><th>Cliente</th><th>Producto</th><th>Movimiento</th><th className="text-end">Rechazado</th><th className="text-end">Devuelto</th><th className="text-end">Monto</th><th>Motivo</th></tr></thead><tbody>
+            {detalle.novedades.map(n => <tr key={`${n.codigoPedidoRechazo}-${n.codigoPedidoDetalle}`}>
+              <td data-label="Pedido">{n.codigoPedido}</td>
+              <td data-label="Cliente">{n.nombreCliente}</td>
+              <td data-label="Producto">{n.nombreProducto || `Producto ${n.codigoPedidoDetalle}`}</td>
+              <td data-label="Movimiento">{n.tipoMovimiento === 'DEVOLUCION' ? 'Devolución' : 'Rechazo'}</td>
+              <td data-label="Rechazado" className="text-end">{n.cantidadRechazada}</td>
+              <td data-label="Devuelto" className="text-end">{n.cantidadDevuelta}</td>
+              <td data-label="Monto" className="text-end">{q(n.totalNovedad)}</td>
+              <td data-label="Motivo">{n.motivo || '-'}</td>
+            </tr>)}
+            <tr className="fw-semibold"><td colSpan={6} className="text-end">Total observado</td><td className="text-end">{q(detalle.novedades.reduce((a, n) => a + Number(n.totalNovedad || 0), 0))}</td><td></td></tr>
+          </tbody></table></div>
+        </div>}
+
         <div className="card mb-3"><div className="card-body">
           <h6 className="mb-2">Cuadre de recibido</h6>
           <div className="d-flex flex-wrap gap-2 mb-2">

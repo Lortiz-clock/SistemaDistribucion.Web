@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { Navigation } from 'lucide-react'
-import { marcarEntregado, obtenerMiRepartidor, obtenerMisEntregas, registrarRechazo, revertirAEntregado } from '../services/operacionesPedidoService'
+import { marcarEntregado, obtenerMiRepartidor, obtenerMisEntregas, registrarDevolucion, registrarRechazo, revertirAEntregado } from '../services/operacionesPedidoService'
 import { buscarPedido } from '../services/pedidosService'
 import { consultarMotivosNoVisita } from '../services/motivoNoVisitaServices'
 import { consultarRepartidores } from '../services/repartidorServices'
@@ -10,6 +10,13 @@ import type { MotivoNoVisitaConsulta } from '../interfaces/MotivoNoVisitaConsult
 import type { RepartidorConsulta } from '../interfaces/RepartidorConsulta'
 
 type ResumenRep = { repartidor: RepartidorConsulta; pendientes: number; entregados: number; rechazados: number; total: number; error?: string }
+
+const mensajeError = (error: unknown, fallback: string) => {
+  if (typeof error !== 'object' || error === null) return fallback
+  const e = error as { response?: { data?: { mensaje?: string } }; message?: string }
+  return e.response?.data?.mensaje || e.message || fallback
+}
+
 
 export default function MisEntregasPage() {
   const [items, setItems] = useState<PedidoOperacion[]>([])
@@ -23,6 +30,7 @@ export default function MisEntregasPage() {
   const [cargandoDetalle, setCargandoDetalle] = useState<number | null>(null)
   const [motivos, setMotivos] = useState<MotivoNoVisitaConsulta[]>([])
   const [rechazo, setRechazo] = useState<{ codigoPedido: number; motivoSel: string; otro: string } | null>(null)
+  const [devolucion, setDevolucion] = useState<{ codigoPedido: number; motivoSel: string; otro: string; cantidades: Record<number, number> } | null>(null)
   const [procesando, setProcesando] = useState<number | null>(null)
 
   const cargar = async (codRep?: number | null) => {
@@ -127,6 +135,46 @@ export default function MisEntregasPage() {
     finally { setProcesando(null) }
   }
 
+  const abrirDevolucion = async (codigoPedido: number) => {
+    setMsg('')
+    if (!detalles[codigoPedido]) {
+      setCargandoDetalle(codigoPedido)
+      try {
+        const r = await buscarPedido(codigoPedido)
+        if (r.exito && r.datos) setDetalles(prev => ({ ...prev, [codigoPedido]: r.datos!.detalle || [] }))
+        else { setMsg(r.mensaje || 'No se pudo cargar el detalle.'); return }
+      } catch (e: unknown) { setMsg(mensajeError(e, 'No se pudo cargar el detalle.')); return }
+      finally { setCargandoDetalle(null) }
+    }
+    setDevolucion({ codigoPedido, motivoSel: '', otro: '', cantidades: {} })
+  }
+
+  const confirmarDevolucion = async () => {
+    if (!devolucion) return
+    const motivo = devolucion.motivoSel === '__otro__' ? devolucion.otro.trim() : devolucion.motivoSel.trim()
+    if (!motivo) { setMsg('Selecciona un motivo de devolución.'); return }
+    const detalles = Object.entries(devolucion.cantidades)
+      .map(([codigo, cantidad]) => ({ codigoPedidoDetalle: Number(codigo), cantidadDevuelta: Number(cantidad) }))
+      .filter(d => d.cantidadDevuelta > 0)
+    if (!detalles.length) { setMsg('Indica la cantidad devuelta de al menos un producto.'); return }
+    setProcesando(devolucion.codigoPedido); setMsg('')
+    try {
+      const r = await registrarDevolucion({ codigoPedido: devolucion.codigoPedido, motivo, detalles })
+      setMsg(r.exito ? `Devolución del pedido #${devolucion.codigoPedido} registrada.` : (r.mensaje || 'No se pudo registrar la devolución.'))
+      if (r.exito) {
+        setDevolucion(null)
+        const actualizado = await buscarPedido(devolucion.codigoPedido)
+        if (actualizado.exito && actualizado.datos) setDetalles(prev => ({ ...prev, [devolucion.codigoPedido]: actualizado.datos!.detalle || [] }))
+        await cargar()
+      }
+    } catch (e: unknown) { setMsg(mensajeError(e, 'No se pudo registrar la devolución.')) }
+    finally { setProcesando(null) }
+  }
+
+  const setCantidadDevolucion = (codigoPedidoDetalle: number, cantidad: number, maximo: number) => {
+    setDevolucion(d => d ? { ...d, cantidades: { ...d.cantidades, [codigoPedidoDetalle]: Math.max(0, Math.min(maximo, Number(cantidad || 0))) } } : d)
+  }
+
   const pendientes = items.filter(p => p.codigoEstadoPedido === 4)
   const atendidos = items.filter(p => p.codigoEstadoPedido !== 4)
   const total = items.reduce((a, p) => a + Number(p.totalVenta || 0), 0)
@@ -147,12 +195,16 @@ export default function MisEntregasPage() {
       <td data-label="Acción" className="col-acciones">
         {p.codigoEstadoPedido === 4 && <div className="d-flex gap-1 flex-wrap">
           <button className="btn btn-sm btn-success" disabled={procesando === p.codigoPedido} onClick={() => void entregar(p.codigoPedido)}>{procesando === p.codigoPedido ? '...' : 'Entregado'}</button>
+          <button className="btn btn-sm btn-outline-warning" disabled={procesando === p.codigoPedido} onClick={() => void abrirDevolucion(p.codigoPedido)}>Devolver</button>
           <button className="btn btn-sm btn-outline-danger" disabled={procesando === p.codigoPedido} onClick={() => abrirRechazo(p.codigoPedido)}>Rechazado</button>
         </div>}
         {p.codigoEstadoPedido === 6 && <div className="d-flex gap-1 flex-wrap">
           <button className="btn btn-sm btn-success" disabled={procesando === p.codigoPedido} onClick={() => void revertir(p.codigoPedido)}>{procesando === p.codigoPedido ? '...' : 'Marcar entregado'}</button>
         </div>}
-        {p.codigoEstadoPedido !== 4 && p.codigoEstadoPedido !== 6 && <span className="text-muted small">-</span>}
+        {p.codigoEstadoPedido === 7 && <div className="d-flex gap-1 flex-wrap">
+          <button className="btn btn-sm btn-outline-warning" disabled={procesando === p.codigoPedido} onClick={() => void abrirDevolucion(p.codigoPedido)}>Devolver producto</button>
+        </div>}
+        {p.codigoEstadoPedido !== 4 && p.codigoEstadoPedido !== 6 && p.codigoEstadoPedido !== 7 && <span className="text-muted small">-</span>}
       </td>
     </tr>
     {abierto === p.codigoPedido && <tr key={`${p.codigoPedido}-det`}><td colSpan={8} className="bg-light" data-label="Detalle pedido">
@@ -227,6 +279,41 @@ export default function MisEntregasPage() {
         </div>
       </div>
       <div className="text-muted small mt-2">Rechazo total: libera reserva antes de liquidar y queda en historial para reportes.</div>
+    </div></div>}
+
+    {devolucion && <div className="card mb-3 border-warning"><div className="card-body py-3">
+      <div className="fw-semibold mb-2">Devolución parcial del pedido #{devolucion.codigoPedido}</div>
+      <div className="row g-2 align-items-end mb-3">
+        <div className="col-md-6">
+          <label className="form-label small mb-1">Motivo de la devolución</label>
+          <select className="form-select" value={devolucion.motivoSel} onChange={e => setDevolucion(d => d ? { ...d, motivoSel: e.target.value } : d)}>
+            <option value="">Seleccione un motivo...</option>
+            {motivos.map(m => <option key={m.codigoMotivo} value={m.nombre}>{m.nombre}</option>)}
+            <option value="__otro__">Otro motivo</option>
+          </select>
+        </div>
+        {devolucion.motivoSel === '__otro__' && <div className="col-md-6">
+          <label className="form-label small mb-1">Especifique el motivo</label>
+          <input className="form-control" value={devolucion.otro} onChange={e => setDevolucion(d => d ? { ...d, otro: e.target.value } : d)} placeholder="Escriba el motivo" />
+        </div>}
+      </div>
+      {cargandoDetalle === devolucion.codigoPedido ? <div className="text-muted">Cargando detalle...</div> :
+        <div className="table-responsive"><table className="table table-sm mb-2"><thead><tr><th>Producto</th><th className="text-end">Pendiente</th><th className="text-end">Devolver</th></tr></thead><tbody>
+          {(detalles[devolucion.codigoPedido] || []).map(d => {
+            const maximo = Number(d.cantidad || 0) - Number(d.cantidadRechazada || 0) - Number(d.cantidadDevuelta || 0)
+            return <tr key={d.codigoPedidoDetalle}>
+              <td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td>
+              <td data-label="Pendiente" className="text-end">{maximo}</td>
+              <td data-label="Devolver" className="text-end"><input className="form-control form-control-sm" type="number" min={0} max={maximo} value={devolucion.cantidades[d.codigoPedidoDetalle] || ''} disabled={maximo <= 0} onChange={e => setCantidadDevolucion(d.codigoPedidoDetalle, Number(e.target.value), maximo)} /></td>
+            </tr>
+          })}
+          {!detalles[devolucion.codigoPedido]?.length && <tr><td colSpan={3} className="text-muted sin-registros">Sin detalle</td></tr>}
+        </tbody></table></div>}
+      <div className="d-flex gap-2">
+        <button className="btn btn-warning" onClick={() => void confirmarDevolucion()} disabled={procesando === devolucion.codigoPedido || cargandoDetalle === devolucion.codigoPedido}>{procesando === devolucion.codigoPedido ? 'Guardando...' : 'Confirmar devolución'}</button>
+        <button className="btn btn-outline-secondary" onClick={() => setDevolucion(null)} disabled={procesando === devolucion.codigoPedido}>Cancelar</button>
+      </div>
+      <div className="text-muted small mt-2">La devolución descuenta del total a liquidar, deja constancia por producto y no libera reserva hasta la liquidación.</div>
     </div></div>}
 
     <div className="card mb-3"><div className="card-header fw-semibold">Pendientes de entregar</div>

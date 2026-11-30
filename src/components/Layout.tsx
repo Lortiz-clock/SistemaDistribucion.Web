@@ -4,13 +4,18 @@ import {
   ShieldUser, Package, Truck, ShoppingCart, ClipboardList,
   ShieldCheck, LayoutDashboard, Layers, ClipboardCheck, PlayingCardsFan,
   ChevronDown, PackageOpen, BriefcaseBusiness, UserCog, Timeline,
-  FileText, BarChart3, Combine, ChartSpline, Navigation, XCircle, Wallet, BadgePercent
+  FileText, BarChart3, Combine, ChartSpline, Navigation, XCircle, Wallet, BadgePercent, Bell
 } from 'lucide-react'
 import './Layout.css'
 import './tema-oscuro.css'
 import './menu-acordeon.css'
 import { obtenerNombreUsuario } from '../services/authService'
+import { consultarNotificaciones, marcarNotificacionLeida, consultarDetalleFaltantes } from '../services/notificacionService'
+import { formatoFecha } from '../utils/formato'
 import type { Modulo } from '../interfaces/UsuarioLogin'
+import type { Notificacion } from '../interfaces/Notificacion'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 const iconosDisponibles: Record<string, any> = {
   ShieldUser, Package, Truck, ShoppingCart, ClipboardList, PlayingCardsFan,
@@ -141,6 +146,50 @@ function Layout() {
   const [modulosPermitidos, setModulosPermitidos] = useState<Modulo[]>([])
   const [grupoAbierto, setGrupoAbierto] = useState<string | null>(null)
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [notificaciones, setNotificaciones] = useState<Notificacion[]>([])
+  const [panelNotificaciones, setPanelNotificaciones] = useState(false)
+
+  const cargarNotificaciones = async () => {
+    try {
+      const respuesta = await consultarNotificaciones()
+      if (respuesta.exito && respuesta.datos) setNotificaciones(respuesta.datos)
+    } catch {
+      setNotificaciones([])
+    }
+  }
+
+  const marcarLeida = async (codigoNotificacion: number) => {
+    try {
+      const respuesta = await marcarNotificacionLeida(codigoNotificacion)
+      if (respuesta.exito) setNotificaciones(prev => prev.map(n => n.codigoNotificacion === codigoNotificacion ? { ...n, leida: true } : n))
+    } catch {
+      setPanelNotificaciones(false)
+    }
+  }
+
+  const descargarPdfFaltantes = async (codigoNotificacion: number) => {
+    try {
+      const respuesta = await consultarDetalleFaltantes(codigoNotificacion)
+      if (!respuesta.exito || !respuesta.datos) return
+      const detalle = respuesta.datos
+      const doc = new jsPDF()
+      doc.text(detalle.titulo, 14, 16)
+      doc.text(detalle.mensaje, 14, 24)
+      autoTable(doc, {
+        head: [['Producto', 'Solicitado', 'Disponible', 'Faltante', 'Pedidos']],
+        body: detalle.detalle.map(f => [f.nombreProducto, f.cantidadSolicitada, f.cantidadDisponible, f.cantidadFaltante, f.pedidosAfectados]),
+        startY: 32
+      })
+      doc.save(`faltantes-cierre-${codigoNotificacion}.pdf`)
+    } catch {
+      // ignore
+    }
+  }
+
+  useEffect(() => {
+    const temporizador = window.setTimeout(() => void cargarNotificaciones(), 0)
+    return () => window.clearTimeout(temporizador)
+  }, [])
 
   useEffect(() => {
     const guardados = localStorage.getItem('modulos')
@@ -299,9 +348,49 @@ function Layout() {
             </button>
             <span className="text-white me-3 text-truncate">Hola bienvenido, {nombre}</span>
           </div>
-          <button className="btn btn-danger btn-sm flex-shrink-0" onClick={cerrarSesion}>
-            Cerrar Sesión
-          </button>
+          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+            <div style={{ position: 'relative' }}>
+              <button
+                className="btn btn-light btn-sm position-relative"
+                onClick={() => setPanelNotificaciones(v => !v)}
+                title="Notificaciones"
+              >
+                <Bell size={16} />
+                {notificaciones.some(n => !n.leida) && (
+                  <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {notificaciones.filter(n => !n.leida).length}
+                  </span>
+                )}
+              </button>
+              {panelNotificaciones && (
+                <div className="list-group shadow" style={{ position: 'absolute', right: 0, top: '100%', width: 380, maxHeight: 420, overflowY: 'auto', zIndex: 1050 }}>
+                  <div className="list-group-item d-flex justify-content-between align-items-center">
+                    <strong>Notificaciones</strong>
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => void cargarNotificaciones()}>Refrescar</button>
+                  </div>
+                  {notificaciones.map(n => (
+                    <div key={n.codigoNotificacion} className={`list-group-item ${n.leida ? '' : 'list-group-item-warning'}`}>
+                      <div className="d-flex justify-content-between gap-2">
+                        <strong className="small">{n.titulo}</strong>
+                        <span className="text-muted small">{formatoFecha(n.fechaCreacion)}</span>
+                      </div>
+                      <div className="small mt-1">{n.mensaje}</div>
+                      {!n.leida && (
+                        <button className="btn btn-sm btn-outline-primary mt-2" onClick={() => void marcarLeida(n.codigoNotificacion)}>Marcar leída</button>
+                      )}
+                      {n.tipo === 'FALTANTE_STOCK_CIERRE' && (
+                        <button className="btn btn-sm btn-outline-secondary mt-2 ms-2" onClick={() => void descargarPdfFaltantes(n.codigoNotificacion)}>Descargar PDF</button>
+                      )}
+                    </div>
+                  ))}
+                  {!notificaciones.length && <div className="list-group-item text-muted small">Sin notificaciones.</div>}
+                </div>
+              )}
+            </div>
+            <button className="btn btn-danger btn-sm" onClick={cerrarSesion}>
+              Cerrar Sesión
+            </button>
+          </div>
         </header>
 
         <main className="layout-content">
