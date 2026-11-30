@@ -75,14 +75,15 @@ const definicionGrupos = [
   {
     nombre: 'Administracion',
     icono: ShieldUser,
-    prefijos: ['/dashboard/usuarios', '/dashboard/roles', '/dashboard/modulos', '/dashboard/empleados', '/dashboard/puestos', '/dashboard/repartidores'],
+    prefijos: ['/dashboard/usuarios', '/dashboard/roles', '/dashboard/modulos', '/dashboard/empleados', '/dashboard/puestos', '/dashboard/repartidores', '/dashboard/notificacion-destinatarios'],
     items: [
       { contiene: '/dashboard/usuarios', nombre: 'Usuarios' },
       { contiene: '/dashboard/roles', nombre: 'Roles' },
       { contiene: '/dashboard/modulos', nombre: 'Modulos' },
       { contiene: '/dashboard/empleados', nombre: 'Empleados' },
       { contiene: '/dashboard/puestos', nombre: 'Puestos' },
-      { contiene: '/dashboard/repartidores', nombre: 'Repartidores' }
+       { contiene: '/dashboard/repartidores', nombre: 'Repartidores' },
+       { contiene: '/dashboard/notificacion-destinatarios', nombre: 'Destinatarios Notificaciones' }
     ]
   }
 ]
@@ -269,6 +270,9 @@ function Layout() {
 
   return (
     <div className="layout-wrapper">
+      {Array.from({ length: 30 }).map((_, i) => (
+        <span key={i} className="snow" style={{ left: `${Math.random() * 100}%`, animationDuration: `${5 + Math.random() * 5}s`, fontSize: `${10 + Math.random() * 10}px` }}>❄</span>
+      ))}
       <aside className={`layout-sidebar ${menuAbierto ? 'abierto' : ''}`}>
         <h4 className="layout-sidebar-title">Distribución</h4>
         <nav className="nav flex-column">
@@ -308,10 +312,9 @@ function Layout() {
                     <grupo.icono size={18} />
                     <span>{grupo.nombre}</span>
                   </span>
-                  <span className="layout-grupo-extra">
-                    <span className="layout-grupo-contador">{grupo.items.length}</span>
-                    <ChevronDown size={16} className="layout-chevron" />
-                  </span>
+                   <span className="layout-grupo-extra">
+                     <ChevronDown size={16} className="layout-chevron" />
+                   </span>
                 </button>
 
                 {/* Siempre renderizado para poder animar la apertura */}
@@ -346,7 +349,8 @@ function Layout() {
             <button className="layout-menu-toggle" onClick={() => setMenuAbierto(true)}>
               ☰
             </button>
-            <span className="text-white me-3 text-truncate">Hola bienvenido, {nombre}</span>
+             <span className="text-white me-3 text-truncate">Hola bienvenido, {nombre}</span>
+             <span className="reno-felices"> 🦌 Felices Fiestas</span>
           </div>
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
             <div style={{ position: 'relative' }}>
@@ -363,13 +367,13 @@ function Layout() {
                 )}
               </button>
               {panelNotificaciones && (
-                <div className="list-group shadow" style={{ position: 'absolute', right: 0, top: '100%', width: 380, maxHeight: 420, overflowY: 'auto', zIndex: 1050 }}>
+                <div className="list-group shadow" style={{ position: 'absolute', right: 0, top: '100%', width: 380, maxHeight: 420, overflowY: 'auto', zIndex: 2000 }}>
                   <div className="list-group-item d-flex justify-content-between align-items-center">
                     <strong>Notificaciones</strong>
                     <button className="btn btn-sm btn-outline-secondary" onClick={() => void cargarNotificaciones()}>Refrescar</button>
                   </div>
                   {notificaciones.map(n => (
-                    <div key={n.codigoNotificacion} className={`list-group-item ${n.leida ? '' : 'list-group-item-warning'}`}>
+                    <div key={n.codigoNotificacion} className="list-group-item bg-white">
                       <div className="d-flex justify-content-between gap-2">
                         <strong className="small">{n.titulo}</strong>
                         <span className="text-muted small">{formatoFecha(n.fechaCreacion)}</span>

@@ -1,6 +1,6 @@
-/* ═══ ESTRUCTURA GENERAL (fija: solo el contenido scrollea)
+/* ????????? ESTRUCTURA GENERAL (fija: solo el contenido scrollea)
    Las variables de color y el fondo viven SOLO en el archivo
-   de tema. Este archivo define estructura y comportamiento. ═══ */
+   de tema. Este archivo define estructura y comportamiento. ????????? */
 html, body {
   height: 100%;
   margin: 0;
@@ -14,7 +14,7 @@ html, body {
   overflow: hidden;
 }
 
-/* ═══ SIDEBAR (fondo, borde y sombra los pone el tema) ═══ */
+/* ????????? SIDEBAR (fondo, borde y sombra los pone el tema) ????????? */
 .layout-sidebar {
   width: 250px;
   flex-shrink: 0;
@@ -60,7 +60,7 @@ html, body {
   box-shadow: inset 3px 0 0 var(--acento);
 }
 
-/* ═══ ACORDEÓN ═══ */
+/* ????????? ACORDE??N ????????? */
 .layout-grupo-btn {
   border: none;
   background: transparent;
@@ -93,7 +93,7 @@ html, body {
   color: #ffffff !important;
 }
 
-/* ═══ PRINCIPAL ═══ */
+/* ????????? PRINCIPAL ????????? */
 .layout-main {
   flex: 1;
   display: flex;
@@ -102,7 +102,7 @@ html, body {
   min-width: 0;
 }
 
-/* Fondo y borde inferior los pone el tema; aquí solo el
+/* Fondo y borde inferior los pone el tema; aqu?? solo el
    comportamiento y el efecto vidrio */
 .layout-header {
   backdrop-filter: blur(12px);
@@ -129,7 +129,7 @@ html, body {
   min-height: 0;
 }
 
-/* ═══ LISTAS ═══ */
+/* ????????? LISTAS ????????? */
 .tarjeta-lista {
   display: flex;
   flex-direction: column;
@@ -157,7 +157,7 @@ html, body {
   min-height: 0;
 }
 
-/* Botón hamburguesa: oculto en escritorio */
+/* Bot??n hamburguesa: oculto en escritorio */
 .layout-menu-toggle {
   display: none;
   background: transparent;
@@ -173,9 +173,9 @@ html, body {
   display: none;
 }
 
-/* ═══ ANIMACIONES ═══
+/* ????????? ANIMACIONES ?????????
    Usan "backwards" (no "both") para que NO quede un transform
-   permanente: eso rompería los modales y el menú móvil. */
+   permanente: eso romper??a los modales y el men?? m??vil. */
 .layout-header {
   animation: layoutBaja 0.5s ease backwards;
 }
@@ -204,7 +204,7 @@ html, body {
   to   { transform: translateY(0);     opacity: 1; }
 }
 
-/* ═══ TABLET Y MÓVIL ═══ */
+/* ????????? TABLET Y M??VIL ????????? */
 @media (max-width: 991px) {
   .layout-menu-toggle {
     display: block;
@@ -242,7 +242,7 @@ html, body {
   }
 }
 
-/* ═══ MÓVIL PEQUEÑO ═══ */
+/* ????????? M??VIL PEQUE??O ????????? */
 @media (max-width: 575px) {
   .layout-sidebar {
     width: 80%;
@@ -265,3 +265,16 @@ html, body {
     animation: none;
   }
 }
+
+/* Nieve navidena */
+.snow { position: fixed; top: -10px; color: #fff; user-select: none; pointer-events: none; z-index: 9999; animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(100vh); } }
+
+.reno-felices { display: inline-block; animation: reno 8s linear infinite; }
+@keyframes reno { 0% { transform: translateX(0); } 50% { transform: translateX(120px); } 100% { transform: translateX(0); } }
+
+.reno-felices { display: inline-block; background: #c00; color: #fff; padding: 2px 8px; border-radius: 12px; margin-left: 8px; animation: reno 6s ease-in-out infinite; }
+@keyframes reno { 0% { transform: translateX(0); } 50% { transform: translateX(180px); } 100% { transform: translateX(0); } }
+
+.reno-felices { display: inline-block; background: linear-gradient(90deg,#c00,#f55); color:#fff; padding:4px 12px; border-radius:16px; margin-left:10px; box-shadow:0 2px 8px rgba(192,0,0,.35); animation: reno 5s ease-in-out infinite; }
+@keyframes reno { 0% { transform: translateX(0) scale(1); } 50% { transform: translateX(200px) scale(1.05); } 100% { transform: translateX(0) scale(1); } }

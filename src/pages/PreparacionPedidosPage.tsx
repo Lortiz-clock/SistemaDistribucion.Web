@@ -51,13 +51,14 @@ export default function PreparacionPedidosPage() {
     await cargar()
   }
 
-  const imprimirPendientes = async () => {
-    if (!items.length) { setMsg('No hay pedidos pendientes de preparación.'); return }
+  const imprimirPedidos = async (codigos?: number[]) => {
+    const lista = codigos?.length ? items.filter(p => codigos.includes(p.codigoPedido)) : items
+    if (!lista.length) { setMsg('No hay pedidos para imprimir.'); return }
     setGenerandoPdf(true)
     setMsg('')
     try {
       const pedidos: PedidoBuscar[] = []
-      for (const p of items) {
+      for (const p of lista) {
         const r = await buscarPedido(p.codigoPedido)
         if (!r.exito || !r.datos) { setMsg(r.mensaje || `No se pudo cargar el pedido ${p.codigoPedido}.`); return }
         if ((r.datos.detalle || []).length) pedidos.push(r.datos)
@@ -156,6 +157,8 @@ export default function PreparacionPedidosPage() {
     }
   }
 
+  const imprimirPendientes = () => void imprimirPedidos()
+
   const abrirEdicion = async (codigoPedido: number) => {
     const r = await buscarPedido(codigoPedido)
     if (r.exito && r.datos) { setPedidoParaEditar(r.datos); setEditarAbierto(true) }
@@ -204,7 +207,8 @@ export default function PreparacionPedidosPage() {
                       {abierto === p.codigoPedido ? 'Ocultar' : 'Ver productos'}
                     </button>
                     {p.codigoEstadoPedido === 2 && puedeEditar && <button className="btn btn-sm btn-outline-warning" onClick={() => void abrirEdicion(p.codigoPedido)}>Editar productos</button>}
-                    {p.codigoEstadoPedido === 2 && <button className="btn btn-sm btn-primary" onClick={() => void confirmar(p.codigoPedido)}>Confirmar preparado</button>}
+                     {p.codigoEstadoPedido === 2 && <button className="btn btn-sm btn-primary" onClick={() => void confirmar(p.codigoPedido)}>Confirmar preparado</button>}
+                     <button className="btn btn-sm btn-outline-secondary ms-1" onClick={() => void imprimirPedidos([p.codigoPedido])} disabled={generandoPdf}>Imprimir</button>
                   </td>
                 </tr>
                 {abierto === p.codigoPedido && (

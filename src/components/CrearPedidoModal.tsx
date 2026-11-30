@@ -149,10 +149,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         setError(`La cantidad de "${l.producto.nombre}" debe ser mayor a 0.`)
         return
       }
-      if (l.cantidad > l.producto.existenciaDisponible) {
-        setError(`"${l.producto.nombre}" solo tiene ${l.producto.existenciaDisponible} disponibles.`)
-        return
-      }
+      // Se permite crear pedido aunque exceda el stock disponible; se notificará faltante.
       if (l.precioVenta <= 0) {
         setError(`El precio de "${l.producto.nombre}" debe ser mayor a 0.`)
         return

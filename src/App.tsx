@@ -97,6 +97,7 @@ import MisEntregasPage from './pages/MisEntregasPage'
 import LiquidacionPage from './pages/LiquidacionPage'
 import LiquidacionHistorialPage from './pages/LiquidacionHistorialPage'
 import FacturacionFELPage from './pages/FacturacionFELPage'
+import NotificacionDestinatariosPage from './pages/NotificacionDestinatariosPage'
 import ReporteVendedoresPage from './pages/ReporteVendedoresPage'
 
 function RutaProtegida({ children }: { children: ReactNode }) {
@@ -242,6 +243,7 @@ function App() {
           <Route path="metas" element={<RutaModulo><MetaPage /></RutaModulo>} />
           <Route path="metas/agregar" element={<MetaAgregarPage />} />
           <Route path="pedidos" element={<RutaModulo><PedidosPage /></RutaModulo>} />
+          <Route path="notificacion-destinatarios" element={<RutaModulo><NotificacionDestinatariosPage /></RutaModulo>} />
           <Route path="despacho" element={<RutaModulo><DespachoCargaPage /></RutaModulo>} />
           <Route path="entregas" element={<RutaModulo><MisEntregasPage /></RutaModulo>} />
           <Route path="rechazos" element={<Navigate to="/dashboard/liquidacion" replace />} />
