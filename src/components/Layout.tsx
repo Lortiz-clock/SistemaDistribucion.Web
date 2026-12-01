@@ -16,6 +16,7 @@ import type { Modulo } from '../interfaces/UsuarioLogin'
 import type { Notificacion } from '../interfaces/Notificacion'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import * as XLSX from 'xlsx'
 
 const iconosDisponibles: Record<string, any> = {
   ShieldUser, Package, Truck, ShoppingCart, ClipboardList, PlayingCardsFan,
@@ -166,6 +167,35 @@ function Layout() {
     } catch {
       setPanelNotificaciones(false)
     }
+  }
+
+  const exportarNotificaciones = () => {
+    const filas = notificaciones.map(n => ({
+      Codigo: n.codigoNotificacion,
+      Titulo: n.titulo,
+      Mensaje: n.mensaje,
+      Leida: n.leida ? 'Si' : 'No',
+      Fecha: formatoFecha(n.fechaCreacion)
+    }))
+    const hoja = XLSX.utils.json_to_sheet(filas)
+    hoja['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 70 }, { wch: 10 }, { wch: 22 }]
+    const libro = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(libro, hoja, 'Notificaciones')
+    XLSX.writeFile(libro, 'notificaciones.xlsx')
+  }
+
+  const exportarNotificacionExcel = (n: Notificacion) => {
+    const hoja = XLSX.utils.json_to_sheet([{
+      Codigo: n.codigoNotificacion,
+      Titulo: n.titulo,
+      Mensaje: n.mensaje,
+      Leida: n.leida ? 'Si' : 'No',
+      Fecha: formatoFecha(n.fechaCreacion)
+    }])
+    hoja['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 70 }, { wch: 10 }, { wch: 22 }]
+    const libro = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(libro, hoja, 'Notificacion')
+    XLSX.writeFile(libro, `notificacion-${n.codigoNotificacion}.xlsx`)
   }
 
   const descargarPdfFaltantes = async (codigoNotificacion: number) => {
@@ -350,7 +380,6 @@ function Layout() {
               ☰
             </button>
              <span className="text-white me-3 text-truncate">Hola bienvenido, {nombre}</span>
-             <span className="reno-felices"> 🦌 Felices Fiestas</span>
           </div>
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
             <div style={{ position: 'relative' }}>
@@ -371,6 +400,7 @@ function Layout() {
                   <div className="list-group-item d-flex justify-content-between align-items-center">
                     <strong>Notificaciones</strong>
                     <button className="btn btn-sm btn-outline-secondary" onClick={() => void cargarNotificaciones()}>Refrescar</button>
+                    <button className="btn btn-sm btn-outline-secondary ms-1" onClick={exportarNotificaciones}>Excel</button>
                   </div>
                   {notificaciones.map(n => (
                     <div key={n.codigoNotificacion} className="list-group-item bg-white">
@@ -382,6 +412,7 @@ function Layout() {
                       {!n.leida && (
                         <button className="btn btn-sm btn-outline-primary mt-2" onClick={() => void marcarLeida(n.codigoNotificacion)}>Marcar leída</button>
                       )}
+                      <button className="btn btn-sm btn-outline-secondary mt-2 ms-2" onClick={() => exportarNotificacionExcel(n)}>Excel</button>
                       {n.tipo === 'FALTANTE_STOCK_CIERRE' && (
                         <button className="btn btn-sm btn-outline-secondary mt-2 ms-2" onClick={() => void descargarPdfFaltantes(n.codigoNotificacion)}>Descargar PDF</button>
                       )}

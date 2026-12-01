@@ -129,12 +129,6 @@ function RutaModulo({ children }: { children: ReactNode }) {
   return permitida ? <>{children}</> : <Navigate to="/dashboard" replace />
 }
 
-// Manda al primer módulo permitido del usuario
-function InicioDashboard() {
-  const modulos = obtenerModulos()
-  return <Navigate to={modulos[0]?.rutaFront ?? '/'} replace />
-}
-
 function App() {
   return (
     <BrowserRouter>
@@ -149,7 +143,7 @@ function App() {
             </RutaProtegida>
           }
         >
-          <Route index element={<InicioDashboard />} />
+          <Route index element={<Navigate to={obtenerModulos()[0]?.rutaFront ?? '/'} replace />} />
 
           {/* RUTAS DEL MÓDULO USUARIOS */}
           <Route path="usuarios" element={<RutaModulo><UsuarioPage /></RutaModulo>} />

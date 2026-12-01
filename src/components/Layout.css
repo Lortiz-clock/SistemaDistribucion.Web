@@ -278,3 +278,33 @@ html, body {
 
 .reno-felices { display: inline-block; background: linear-gradient(90deg,#c00,#f55); color:#fff; padding:4px 12px; border-radius:16px; margin-left:10px; box-shadow:0 2px 8px rgba(192,0,0,.35); animation: reno 5s ease-in-out infinite; }
 @keyframes reno { 0% { transform: translateX(0) scale(1); } 50% { transform: translateX(200px) scale(1.05); } 100% { transform: translateX(0) scale(1); } }
+
+.inicio-distribuidora { min-height: 70vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#0d47a1,#1976d2); color:#fff; border-radius:16px; }
+.inicio-contenido { text-align:center; padding:2rem; }
+.camion { font-size:5rem; }
+.inicio-contenido h1 { font-weight:700; margin:1rem 0; }
+
+.camion-animado { position:relative; width:240px; height:70px; margin:0 auto 10px; animation: conducir 6s ease-in-out infinite; }
+.camion-caja { position:absolute; left:0; top:10px; width:150px; height:45px; background:#fff; color:#0d47a1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.camion-cabina { position:absolute; left:150px; top:22px; width:55px; height:33px; background:#ffca28; border-radius:6px 12px 0 0; }
+.camion-rueda { position:absolute; bottom:0; width:22px; height:22px; background:#222; border:5px solid #bbb; border-radius:50%; }
+.rueda-uno { left:30px; }
+.rueda-dos { left:150px; }
+.inicio-carretera { width:100%; height:8px; background:#fff; opacity:.7; border-radius:4px; margin-bottom:1rem; }
+.inicio-nube { position:absolute; width:90px; height:25px; background:#fff; opacity:.7; border-radius:30px; animation: nube 12s linear infinite; }
+.nube-uno { top:20%; left:10%; }
+.nube-dos { top:30%; left:70%; animation-delay: -6s; }
+@keyframes conducir { 0%,100% { transform:translateX(0); } 50% { transform:translateX(30px); } }
+@keyframes nube { from { transform:translateX(-120px); } to { transform:translateX(120px); } }
+
+.inicio-camion { width:280px; height:220px; margin:0 auto; }
+.inicio-camion > div { width:100%!important; height:100%!important; }
+
+.inicio-distribuidora { background: linear-gradient(#1b2a3a,#26384d); position:relative; }
+.inicio-distribuidora::before { content:''; position:absolute; left:0; right:0; bottom:0; height:35%; background:repeating-linear-gradient(90deg,#333 0 80px,#fff 80px 160px); transform:perspective(300px) rotateX(55deg); opacity:.7; }
+.inicio-contenido { position:relative; z-index:1; }
+.inicio-camion { background:transparent; }
+
+.inicio-distribuidora::before { display:none; }
+
+.inicio-mensaje { max-width: 760px; line-height:1.8; font-size:1.05rem; }
