@@ -13,7 +13,7 @@ import { obtenerNombreUsuario } from '../services/authService'
 import { consultarNotificaciones, marcarNotificacionLeida, consultarDetalleFaltantes } from '../services/notificacionService'
 import { formatoFecha } from '../utils/formato'
 import type { Modulo } from '../interfaces/UsuarioLogin'
-import type { Notificacion } from '../interfaces/Notificacion'
+import type { Notificacion, NotificacionFaltantesDetalle } from '../interfaces/Notificacion'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import * as XLSX from 'xlsx'
@@ -150,6 +150,7 @@ function Layout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([])
   const [panelNotificaciones, setPanelNotificaciones] = useState(false)
+  const [detalleNotificacion, setDetalleNotificacion] = useState<NotificacionFaltantesDetalle | null>(null)
 
   const cargarNotificaciones = async () => {
     try {
@@ -169,19 +170,13 @@ function Layout() {
     }
   }
 
-  const exportarNotificaciones = () => {
-    const filas = notificaciones.map(n => ({
-      Codigo: n.codigoNotificacion,
-      Titulo: n.titulo,
-      Mensaje: n.mensaje,
-      Leida: n.leida ? 'Si' : 'No',
-      Fecha: formatoFecha(n.fechaCreacion)
-    }))
-    const hoja = XLSX.utils.json_to_sheet(filas)
-    hoja['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 70 }, { wch: 10 }, { wch: 22 }]
-    const libro = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(libro, hoja, 'Notificaciones')
-    XLSX.writeFile(libro, 'notificaciones.xlsx')
+  const abrirDetalle = async (codigoNotificacion: number) => {
+    try {
+      const respuesta = await consultarDetalleFaltantes(codigoNotificacion)
+      if (respuesta.exito && respuesta.datos) setDetalleNotificacion(respuesta.datos)
+    } catch {
+      setDetalleNotificacion(null)
+    }
   }
 
   const exportarNotificacionExcel = (n: Notificacion) => {
@@ -293,14 +288,14 @@ function Layout() {
     localStorage.removeItem('nombreRol')
     localStorage.removeItem('codigoRol')
     localStorage.removeItem('modulos')
-    navigate('/')
+    window.location.href = '/'
   }
 
   const grupos = agruparModulos(modulosPermitidos)
 
   return (
     <div className="layout-wrapper">
-      {Array.from({ length: 30 }).map((_, i) => (
+      {Array.from({ length: 12 }).map((_, i) => (
         <span key={i} className="snow" style={{ left: `${Math.random() * 100}%`, animationDuration: `${5 + Math.random() * 5}s`, fontSize: `${10 + Math.random() * 10}px` }}>❄</span>
       ))}
       <aside className={`layout-sidebar ${menuAbierto ? 'abierto' : ''}`}>
@@ -396,29 +391,20 @@ function Layout() {
                 )}
               </button>
               {panelNotificaciones && (
-                <div className="list-group shadow" style={{ position: 'absolute', right: 0, top: '100%', width: 380, maxHeight: 420, overflowY: 'auto', zIndex: 2000 }}>
-                  <div className="list-group-item d-flex justify-content-between align-items-center">
-                    <strong>Notificaciones</strong>
-                    <button className="btn btn-sm btn-outline-secondary" onClick={() => void cargarNotificaciones()}>Refrescar</button>
-                    <button className="btn btn-sm btn-outline-secondary ms-1" onClick={exportarNotificaciones}>Excel</button>
-                  </div>
-                  {notificaciones.map(n => (
-                    <div key={n.codigoNotificacion} className="list-group-item bg-white">
-                      <div className="d-flex justify-content-between gap-2">
-                        <strong className="small">{n.titulo}</strong>
-                        <span className="text-muted small">{formatoFecha(n.fechaCreacion)}</span>
-                      </div>
-                      <div className="small mt-1">{n.mensaje}</div>
-                      {!n.leida && (
-                        <button className="btn btn-sm btn-outline-primary mt-2" onClick={() => void marcarLeida(n.codigoNotificacion)}>Marcar leída</button>
-                      )}
-                      <button className="btn btn-sm btn-outline-secondary mt-2 ms-2" onClick={() => exportarNotificacionExcel(n)}>Excel</button>
-                      {n.tipo === 'FALTANTE_STOCK_CIERRE' && (
-                        <button className="btn btn-sm btn-outline-secondary mt-2 ms-2" onClick={() => void descargarPdfFaltantes(n.codigoNotificacion)}>Descargar PDF</button>
-                      )}
+                <div className="list-group shadow panel-notificaciones" style={{ position: 'fixed', right: 8, top: 80, width: 380, maxHeight: 220, overflowY: 'scroll', zIndex: 2000 }}>
+                  {notificaciones.filter(n => n.tipo === 'FALTANTE_STOCK_CIERRE').map(n => (
+                    <div key={n.codigoNotificacion} className="list-group-item bg-white notificacion-card">
+                      <div className={`small fw-semibold mb-2 ${n.leida ? 'text-muted' : ''}`}>{n.titulo}</div>
+                      <button
+                        className={`btn btn-sm ${n.leida ? 'btn-outline-secondary disabled' : 'btn-primary'} w-100`}
+                        disabled={n.leida}
+                        onClick={() => { void abrirDetalle(n.codigoNotificacion); void marcarLeida(n.codigoNotificacion) }}
+                      >
+                        {n.leida ? 'Leída' : 'Leer alerta'}
+                      </button>
                     </div>
                   ))}
-                  {!notificaciones.length && <div className="list-group-item text-muted small">Sin notificaciones.</div>}
+                  {!notificaciones.some(n => n.tipo === 'FALTANTE_STOCK_CIERRE') && <div className="list-group-item text-muted small">Sin notificaciones.</div>}
                 </div>
               )}
             </div>
@@ -427,6 +413,37 @@ function Layout() {
             </button>
           </div>
         </header>
+
+        {detalleNotificacion && (
+          <div className="modal d-block" style={{ background: 'rgba(0,0,0,.5)', zIndex: 3000 }}>
+            <div className="modal-dialog modal-lg">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">{detalleNotificacion.titulo}</h5>
+                  <button type="button" className="btn-close" onClick={() => setDetalleNotificacion(null)} />
+                </div>
+                <div className="modal-body">
+                  <p>{detalleNotificacion.mensaje}</p>
+                  <div className="table-responsive">
+                    <table className="table table-sm">
+                      <thead><tr><th>Producto</th><th>Solicitado</th><th>Disponible</th><th>Faltante</th><th>Pedidos</th></tr></thead>
+                      <tbody>
+                        {detalleNotificacion.detalle.map((f, i) => (
+                          <tr key={i}><td>{f.nombreProducto}</td><td>{f.cantidadSolicitada}</td><td>{f.cantidadDisponible}</td><td>{f.cantidadFaltante}</td><td>{f.pedidosAfectados}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="modal-footer">
+                  <button className="btn btn-outline-primary" onClick={() => void descargarPdfFaltantes(detalleNotificacion.codigoNotificacion)}>Exportar PDF</button>
+                  <button className="btn btn-outline-secondary" onClick={() => exportarNotificacionExcel({ codigoNotificacion: detalleNotificacion.codigoNotificacion, codigoUsuario: 0, tipo: 'FALTANTE_STOCK_CIERRE', titulo: detalleNotificacion.titulo, mensaje: detalleNotificacion.mensaje, codigoReferencia: null, leida: true, fechaCreacion: detalleNotificacion.fechaCreacion })}>Exportar Excel</button>
+                  <button className="btn btn-secondary" onClick={() => setDetalleNotificacion(null)}>Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <main className="layout-content">
           <Outlet />

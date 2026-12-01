@@ -308,3 +308,7 @@ html, body {
 .inicio-distribuidora::before { display:none; }
 
 .inicio-mensaje { max-width: 760px; line-height:1.8; font-size:1.05rem; }
+
+.panel-notificaciones { border:0 !important; border-radius:12px !important; box-shadow:0 12px 40px rgba(0,0,0,.22) !important; overflow-y:auto !important; }
+.panel-notificaciones .list-group-item { border:0 !important; border-bottom:1px solid #eee !important; padding:.75rem .9rem; }
+.notificacion-card { border-radius:8px !important; margin:6px !important; box-shadow:0 2px 6px rgba(0,0,0,.06); }
