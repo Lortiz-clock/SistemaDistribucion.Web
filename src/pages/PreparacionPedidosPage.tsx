@@ -111,28 +111,45 @@ export default function PreparacionPedidosPage() {
         doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 19, y + 1.6, { align: 'right' })
         y += 4
 
-        const filas = (pedido.detalle || []).map(d => {
+        const agrupado = new Map<number, { nombre: string; unidadesCaja: number; cantidad: number; precio: number }>()
+        for (const d of (pedido.detalle || [])) {
           const unidadesCaja = d.unidadesCaja || unidadesPorProducto.get(d.codigoProducto) || 0
-          const esCaja = unidadesCaja > 1 && d.cantidad >= unidadesCaja && d.cantidad % unidadesCaja === 0
-          const cantidad = esCaja ? d.cantidad / unidadesCaja : d.cantidad
-          const precio = Number(d.precioVenta)
+          const cantidadLinea = d.cantidadEntregada ?? d.cantidad
+          const actual = agrupado.get(d.codigoProducto)
+          if (actual) {
+            actual.cantidad += cantidadLinea
+          } else {
+            agrupado.set(d.codigoProducto, {
+              nombre: d.nombreProducto || `Producto ${d.codigoProducto}`,
+              unidadesCaja,
+              cantidad: cantidadLinea,
+              precio: Number(d.precioVenta)
+            })
+          }
+        }
+        const filas = Array.from(agrupado.values()).map(d => {
+          const esCaja = d.unidadesCaja > 1 && d.cantidad >= d.unidadesCaja && d.cantidad % d.unidadesCaja === 0
+          const cantidad = esCaja ? d.cantidad / d.unidadesCaja : d.cantidad
           return [
             String(cantidad),
             esCaja ? 'Caja' : 'Unidad',
-            d.nombreProducto || `Producto ${d.codigoProducto}`,
-            formatoQuetzales(precio),
-            formatoQuetzales(d.cantidad * precio)
+            d.nombre,
+            formatoQuetzales(d.precio),
+            formatoQuetzales(d.cantidad * d.precio)
           ]
         })
+        const totalPedido = Array.from(agrupado.values()).reduce((acc, d) => acc + (d.cantidad * d.precio), 0)
 
         autoTable(doc, {
           head: [['Cantidad', 'Medida', 'Descripción', 'Precio', 'Total']],
           body: filas,
+          foot: [['', '', '', 'TOTAL', formatoQuetzales(totalPedido)]],
           startY: y,
           margin: { left: 2, right: 2, top: margenArriba, bottom: margenAbajo },
           theme: 'plain',
           styles: { fontSize: 8, cellPadding: 0.15 },
           headStyles: { fontStyle: 'bold', fontSize: 8, halign: 'center', textColor: 0 },
+          footStyles: { fontStyle: 'bold', fontSize: 8, halign: 'right', textColor: 0 },
           columnStyles: {
             0: { cellWidth: 2.2, halign: 'center' },
             1: { cellWidth: 2.2, halign: 'center' },
@@ -149,7 +166,7 @@ export default function PreparacionPedidosPage() {
           doc.text(separador, 2, y)
         }
       })
-      doc.save(`preparacion-${new Date().toISOString().slice(0, 10)}.pdf`)
+      window.open(doc.output('bloburl').toString(), '_blank')
     } catch {
       setMsg('No se pudo generar el PDF.')
     } finally {

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Search, Trash2, Plus, AlertCircle, CheckCircle2 } from 'lucide-react'
+﻿import { useEffect, useMemo, useState } from 'react'
+import { Search, Trash2, Plus, CheckCircle2 } from 'lucide-react'
 import { isAxiosError } from 'axios'
 import { obtenerProductosConStock, agregarPedido, editarPedido } from '../services/pedidosService'
 import type { PedidoAgregarRespuesta } from '../interfaces/PedidoAgregar'
@@ -19,7 +19,7 @@ interface Props {
   nombreCliente: string
   onClose: () => void
   onExito: () => void
-  /** Cuando se pasa, el modal abre en modo edición con los datos del pedido existente */
+  /** Cuando se pasa, el modal abre en modo ediciÃ³n con los datos del pedido existente */
   pedidoExistente?: PedidoBuscar
 }
 
@@ -36,7 +36,7 @@ function colorPrecio(precio: number, sugerido: number, minimo: number): string {
 }
 
 function textoPrecio(precio: number, sugerido: number, minimo: number): string {
-  if (precio < minimo) return 'Por debajo del mínimo (rechazado)'
+  if (precio < minimo) return 'Por debajo del mÃ­nimo (rechazado)'
   if (precio >= sugerido) return 'Buen precio'
   return 'Por debajo del sugerido'
 }
@@ -47,20 +47,31 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
   const [busqueda, setBusqueda] = useState('')
   const [lineas, setLineas] = useState<Linea[]>(() => {
     if (pedidoExistente?.detalle) {
-      return pedidoExistente.detalle.map((d) => ({
-        producto: {
-          codigoProducto: d.codigoProducto,
-          nombre: `Producto ${d.codigoProducto}`,
-          precioSugerido: d.precioVenta,
-          precioMinimo: 0,
-          existenciaDisponible: d.cantidadEntregada ?? d.cantidad,
-          stockPrimerLote: d.cantidad,
-        } as unknown as ProductoConStock,
-        cantidad: d.cantidad,
-        cantidadOriginal: d.cantidad,
-        precioVenta: d.precioVenta,
-        modoCaja: false,
-      }))
+      const agrupado = new Map<number, Linea>()
+      for (const d of pedidoExistente.detalle) {
+        const cantidadReal = d.esFaltante ? 0 : d.cantidad
+        const existente = agrupado.get(d.codigoProducto)
+        if (existente) {
+          existente.cantidad += d.cantidad
+          existente.cantidadOriginal = (existente.cantidadOriginal ?? 0) + cantidadReal
+        } else {
+          agrupado.set(d.codigoProducto, {
+            producto: {
+              codigoProducto: d.codigoProducto,
+              nombre: `Producto ${d.codigoProducto}`,
+              precioSugerido: d.precioVenta,
+              precioMinimo: 0,
+              existenciaDisponible: cantidadReal,
+              stockPrimerLote: d.cantidad,
+            } as unknown as ProductoConStock,
+            cantidad: d.cantidad,
+            cantidadOriginal: cantidadReal,
+            precioVenta: d.precioVenta,
+            modoCaja: false,
+          })
+        }
+      }
+      return Array.from(agrupado.values())
     }
     return []
   })
@@ -149,13 +160,13 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         setError(`La cantidad de "${l.producto.nombre}" debe ser mayor a 0.`)
         return
       }
-      // Se permite crear pedido aunque exceda el stock disponible; se notificará faltante.
+      // Se permite crear pedido aunque exceda el stock disponible; se notificarÃ¡ faltante.
       if (l.precioVenta <= 0) {
         setError(`El precio de "${l.producto.nombre}" debe ser mayor a 0.`)
         return
       }
       if (l.precioVenta < l.producto.precioMinimo) {
-        setError(`El precio de venta de "${l.producto.nombre}" está por debajo del mínimo (Q ${l.producto.precioMinimo.toFixed(2)}).`)
+        setError(`El precio de venta de "${l.producto.nombre}" estÃ¡ por debajo del mÃ­nimo permitido.`)
         return
       }
     }
@@ -194,18 +205,15 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         }
 
         setResultado(res.datos)
-
-        if (res.datos.faltantes.length === 0) {
-          setTimeout(() => onExito(), 1500)
-        }
+        setTimeout(() => onExito(), 1500)
       }
     } catch (err) {
       setError(
         isAxiosError(err) && err.response?.data?.mensaje
           ? err.response.data.mensaje
           : pedidoExistente
-            ? 'No se pudo editar el pedido. Revisa tu conexión.'
-            : 'No se pudo guardar el pedido. Revisa tu conexión.'
+            ? 'No se pudo editar el pedido. Revisa tu conexiÃ³n.'
+            : 'No se pudo guardar el pedido. Revisa tu conexiÃ³n.'
       )
     } finally {
       setGuardando(false)
@@ -218,7 +226,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title">
-              {pedidoExistente ? 'Editar pedido' : 'Crear pedido'} —{' '}
+              {pedidoExistente ? 'Editar pedido' : 'Crear pedido'} â€”{' '}
               <span className="text-primary">{nombreCliente}</span>
               {pedidoExistente && (
                 <span className="badge bg-info ms-2">#{pedidoExistente.encabezado.codigoPedido}</span>
@@ -231,28 +239,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
             {resultado && (
               <div className="alert alert-success d-flex align-items-center gap-2">
                 <CheckCircle2 size={20} />
-                <div>
-                  Pedido #{resultado.codigoPedido} creado correctamente.
-                  {resultado.faltantes.length > 0
-                    ? ' Algunos productos no tienen stock suficiente (ver abajo).'
-                    : ' Cerrando…'}
-                </div>
-              </div>
-            )}
-
-            {resultado && resultado.faltantes.length > 0 && (
-              <div className="alert alert-warning">
-                <div className="d-flex align-items-center gap-2 mb-2">
-                  <AlertCircle size={18} />
-                  <strong>Faltantes de stock</strong>
-                </div>
-                <ul className="mb-0 ps-3">
-                  {resultado.faltantes.map((f) => (
-                    <li key={f.codigoProducto}>
-                      {f.nombre}: faltan <strong>{f.faltante}</strong> unidades
-                    </li>
-                  ))}
-                </ul>
+                <div>Pedido #{resultado.codigoPedido} creado correctamente. Cerrandoâ€¦</div>
               </div>
             )}
 
@@ -284,7 +271,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                     <div style={{ maxHeight: 190, overflowY: 'auto' }}>
                       {productosDisponibles.length === 0 ? (
                         <div className="text-center text-muted py-3 small">
-                          {busqueda ? 'No se encontraron productos con ese nombre.' : 'Todos los productos ya están en el pedido.'}
+                          {busqueda ? 'No se encontraron productos con ese nombre.' : 'Todos los productos ya estÃ¡n en el pedido.'}
                         </div>
                       ) : (
                         <ul className="list-group list-group-flush">
@@ -293,7 +280,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                               <div>
                                 <div className="fw-semibold">{p.nombre}</div>
                                 <small className="text-muted">
-                                  Disponible: {p.existenciaDisponible} unidades · Sugerido: {formatearQ(p.precioSugerido)}
+                                  Disponible: {p.existenciaDisponible} unidades Â· Sugerido: {formatearQ(p.precioSugerido)}
                                 </small>
                               </div>
                               <button className="btn btn-sm btn-outline-primary" onClick={() => agregarLinea(p)}>
@@ -309,7 +296,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                 </div>
 
                 <label className="form-label fw-semibold">
-                  Líneas del pedido ({lineas.length})
+                  LÃ­neas del pedido ({lineas.length})
                 </label>
                 {lineas.length === 0 ? (
                   <div className="text-center text-muted py-3 border rounded small">
@@ -318,14 +305,14 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                 ) : (
                   <div style={{ maxHeight: 220, overflowY: 'auto' }}>
                     <div className="table-responsive">
-                      <table className="table table-sm align-middle">
+                      <table className="table table-sm align-middle" style={{ backgroundColor: '#e8f4fd' }}>
                         <thead>
-                          <tr style={{ verticalAlign: 'middle' }}>
-                            <th>Producto</th>
-                            <th style={{ minWidth: 140 }}>Tipo</th>
-                            <th style={{ minWidth: 95 }}>Cant.</th>
-                            <th style={{ minWidth: 190 }}>Precio</th>
-                            <th style={{ minWidth: 100 }}>Subtotal</th>
+                          <tr style={{ verticalAlign: 'middle', backgroundColor: '#d6ecfa', color: '#000' }}>
+                            <th style={{ color: '#000' }}>Producto</th>
+                            <th style={{ minWidth: 140, color: '#000' }}>Tipo</th>
+                            <th style={{ minWidth: 95, color: '#000' }}>Cant.</th>
+                            <th style={{ minWidth: 190, color: '#000' }}>Precio</th>
+                            <th style={{ minWidth: 100, color: '#000' }}>Subtotal</th>
                             <th style={{ width: 40 }} />
                           </tr>
                         </thead>
@@ -339,44 +326,44 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                             const color = colorPrecio(precioMostrado, sugMostrado, minMostrado)
                             const texto = textoPrecio(precioMostrado, sugMostrado, minMostrado)
                             return (
-                              <tr key={l.producto.codigoProducto}>
-                                <td>
-                                  <div className="fw-semibold small">{l.producto.nombre}</div>
-                                  <small className="text-muted">
+                              <tr key={l.producto.codigoProducto} style={{ backgroundColor: '#e8f4fd' }}>
+                                <td style={{ backgroundColor: '#e8f4fd' }}>
+                                  <div className="fw-semibold small" style={{ color: '#000' }}>{l.producto.nombre}</div>
+                                  <small style={{ color: '#333' }}>
                                     Disp: {porCaja
-                                      ? `${Math.floor(l.producto.existenciaDisponible / fc)} cajas (${l.producto.existenciaDisponible % fc} und)`
-                                      : `${l.producto.existenciaDisponible} unidades`} | Sug: {formatearQ(sugMostrado)}{porCaja ? '/caja' : '/und'}
+                                      ? `${Math.floor(Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) / fc)} cajas (${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) % fc} und)`
+                                      : `${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0))} unidades`} | Sug: {formatearQ(sugMostrado)}{porCaja ? '/caja' : '/und'}
                                   </small>
                                 </td>
-                                <td>
+                                <td style={{ backgroundColor: '#e8f4fd' }}>
                                   {fc > 1 ? (
-                                    <select className="form-select form-select-sm" style={{ width: "100%", minWidth: 120 }} value={porCaja ? 'caja' : 'unidad'} onChange={e => {
+                                    <select className="form-select form-select-sm" style={{ width: "100%", minWidth: 120, backgroundColor: '#fff', color: '#000' }} value={porCaja ? 'caja' : 'unidad'} onChange={e => {
                                       const esCaja = e.target.value === 'caja'
                                       actualizarLinea(i, { modoCaja: esCaja, cantidad: esCaja ? fc : 1 })
                                     }}>
                                       <option value="unidad">Unidad</option>
                                       <option value="caja">Caja ({fc})</option>
                                     </select>
-                                  ) : <span className="text-muted small">Unidad</span>}
+                                  ) : <span className="small" style={{ color: '#333' }}>Unidad</span>}
                                 </td>
-                                <td>
-                                  <input type="number" className="form-control form-control-sm" style={{ width: "100%", minWidth: 75 }} min={1}
+                                <td style={{ backgroundColor: '#e8f4fd' }}>
+                                  <input type="number" className="form-control form-control-sm" style={{ width: "100%", minWidth: 75, backgroundColor: '#fff', color: '#000' }} min={1}
                                     max={porCaja ? Math.floor(l.producto.existenciaDisponible / fc) : l.producto.existenciaDisponible}
                                     value={porCaja ? (Math.round(l.cantidad / fc) || '') : (l.cantidad || '')}
                                     onChange={(e) => { const raw = e.target.value; const v = raw === '' ? 0 : parseInt(raw, 10); actualizarLinea(i, { cantidad: porCaja ? (Number.isNaN(v) ? 0 : v * fc) : (Number.isNaN(v) ? 0 : v) }) }} />
-                                  <div style={{ minHeight: 18 }}><small className="text-muted">{porCaja ? `${l.cantidad} und` : ""}</small></div>
+                                  <div style={{ minHeight: 18 }}><small style={{ color: '#333' }}>{porCaja ? `${l.cantidad} und` : ""}</small></div>
                                 </td>
-                                <td>
+                                <td style={{ backgroundColor: '#e8f4fd' }}>
                                   <div className="d-flex align-items-center gap-1">
-                                    <input type="number" step="0.01" className="form-control form-control-sm" style={{ width: "100%", minWidth: 110 }} min={0}
+                                    <input type="number" step="0.01" className="form-control form-control-sm" style={{ width: "100%", minWidth: 110, backgroundColor: '#fff', color: '#000' }} min={0}
                                       value={precioMostrado === 0 ? '' : Number(precioMostrado.toFixed(2))}
                                       onChange={(e) => { const raw = e.target.value; const v = raw === '' ? 0 : parseFloat(raw); actualizarLinea(i, { precioVenta: porCaja ? (Number.isNaN(v) ? 0 : v / fc) : (Number.isNaN(v) ? 0 : v) }) }} />
                                     <div className="rounded-circle flex-shrink-0" style={{ width: 14, height: 14, backgroundColor: color, boxShadow: `0 0 6px ${color}80` }} title={texto} />
                                   </div>
-                                  <div style={{ minHeight: 18 }}><small className="text-muted">{porCaja ? `${formatearQ(l.precioVenta)}/und` : texto}</small></div>
+                                  <div style={{ minHeight: 18 }}><small style={{ color: '#333' }}>{porCaja ? `${formatearQ(l.precioVenta)}/und` : texto}</small></div>
                                 </td>
-                                <td className="fw-semibold">{formatearQ(l.cantidad * l.precioVenta)}</td>
-                                <td><button className="btn btn-sm btn-outline-danger p-1" onClick={() => quitarLinea(i)}><Trash2 size={14} /></button></td>
+                                <td className="fw-semibold" style={{ backgroundColor: '#e8f4fd', color: '#000' }}>{formatearQ(l.cantidad * l.precioVenta)}</td>
+                                <td style={{ backgroundColor: '#e8f4fd' }}><button className="btn btn-sm btn-danger p-1" onClick={() => quitarLinea(i)}><Trash2 size={14} /></button></td>
                               </tr>
                             )
                           })}
@@ -394,7 +381,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                     maxLength={500}
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
-                    placeholder="Notas internas para este pedido…"
+                    placeholder="Notas internas para este pedidoâ€¦"
                   />
                 </div>
               </>
@@ -419,7 +406,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                 disabled={guardando || lineas.length === 0}
               >
                 {guardando ? (
-                  <><span className="spinner-border spinner-border-sm me-1" />Guardando…</>
+                  <><span className="spinner-border spinner-border-sm me-1" />Guardandoâ€¦</>
                 ) : (
                   pedidoExistente ? 'Guardar cambios' : 'Guardar pedido'
                 )}

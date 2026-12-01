@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { asignarDespacho, confirmarCargaDespacho, obtenerCarga } from '../services/operacionesPedidoService'
 import { buscarPedido } from '../services/pedidosService'
 import { consultarRepartidores } from '../services/repartidorServices'
@@ -65,19 +65,6 @@ export default function DespachoCargaPage() {
     } finally { setOcupado(false) }
   }
 
-  const obtenerDetallesDespacho = async (pedidos: PedidoOperacion[]) => {
-    const map: Record<number, PedidoDetalle[]> = { ...detalles }
-    for (const p of pedidos) {
-      if (!map[p.codigoPedido]) {
-        const r = await buscarPedido(p.codigoPedido)
-        if (r.exito && r.datos) map[p.codigoPedido] = r.datos.detalle
-        else map[p.codigoPedido] = []
-      }
-    }
-    setDetalles(map)
-    return map
-  }
-
   const abrirImpresion = (titulo: string, html: string, ticket = false) => {
     const w = window.open('', '_blank', 'width=1000,height=800')
     if (!w) { setMsg('Permite ventanas emergentes para imprimir.'); return }
@@ -119,31 +106,6 @@ export default function DespachoCargaPage() {
         <div class="muted">Repartidor: ${g.nombreRepartidor} ${g.codigoDespacho ? `| Despacho: ${g.codigoDespacho}` : ''} | Fecha: ${new Date().toLocaleString()}</div>
         <table><thead><tr><th>Cliente</th><th style="${ticket ? 'width:70px' : 'width:160px'};text-align:right">Total</th></tr></thead><tbody>${filas}</tbody></table>
         <div class="tot">Total ruta: Q ${total.toFixed(2)}</div>`, ticket)
-    } finally { setOcupado(false) }
-  }
-
-  const imprimirPedidos = async (g: { nombreRepartidor: string; codigoDespacho?: number | null; pedidos: PedidoOperacion[] }, ticket = false) => {
-    setOcupado(true)
-    try {
-      const map = await obtenerDetallesDespacho(g.pedidos)
-      const bloques = g.pedidos.map(p => {
-        const det = map[p.codigoPedido] || []
-        const filas = det.map(d => `<tr><td>${d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td style="text-align:right">${d.cantidad}</td></tr>`).join('')
-        const total = det.reduce((a, d) => a + Number(d.cantidad || 0) * Number(d.precioVenta || 0), 0)
-        const head = `<tr><th>Producto</th><th style="${ticket ? 'width:55px' : 'width:90px'};text-align:right">Cant.</th></tr>`
-        return `<div class="pedido">
-          <h3>Pedido #${p.codigoPedido}</h3>
-          <div><strong>Cliente:</strong> ${p.nombreCliente}</div>
-          <div><strong>Dirección:</strong> ${p.direccion || ''}</div>
-          <table><thead>${head}</thead><tbody>${filas || '<tr><td colspan="2">Sin detalle</td></tr>'}</tbody></table>
-          <div class="tot">Total pedido: Q ${total.toFixed(2)}</div>
-          <div class="muted"><strong>Dirección entrega:</strong> ${p.direccion || ''}</div>
-        </div>`
-      }).join('')
-      abrirImpresion('Pedidos despacho', `
-        <h2>Nota de carga / Pedidos</h2>
-        <div class="muted">Repartidor: ${g.nombreRepartidor} ${g.codigoDespacho ? `| Despacho: ${g.codigoDespacho}` : ''} | Fecha: ${new Date().toLocaleString()}</div>
-        ${bloques}`, ticket)
     } finally { setOcupado(false) }
   }
 
@@ -201,10 +163,6 @@ export default function DespachoCargaPage() {
               {() => void imprimirHojaRuta(g, false)}>Hoja ruta carta</button>}
               {g.key !== 'sin' && <button className="btn btn-sm btn-outline-dark" disabled={ocupado} onClick=
               {() => void imprimirHojaRuta(g, true)}>Hoja ruta ticket</button>}
-              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-primary" disabled={ocupado} onClick=
-              {() => void imprimirPedidos(g, false)}>Nota carga carta</button>}
-              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-primary" disabled={ocupado} onClick=
-              {() => void imprimirPedidos(g, true)}>Nota carga ticket</button>}
               {g.codigoDespacho && g.estadoDespacho === 'PLANIFICADO' && (
                 <button className="btn btn-sm btn-success" disabled={ocupado} onClick={() => 
                   void confirmarCarga(g.codigoDespacho!)}>Confirmar carga</button>
@@ -264,3 +222,6 @@ export default function DespachoCargaPage() {
     </div>
   )
 }
+
+
+
