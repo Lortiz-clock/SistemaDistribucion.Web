@@ -31,12 +31,17 @@ function Login() {
       const respuesta = await loginUsuario(credenciales)
 
       if (respuesta.exito && respuesta.datos?.token) {
+        const modulos = Array.isArray(respuesta.datos.modulos) ? respuesta.datos.modulos : []
+        if (modulos.length === 0) {
+          setMensaje('El usuario no tiene módulos asignados.')
+          return
+        }
         localStorage.setItem('token', respuesta.datos.token)
         localStorage.setItem('nombreUsuario', respuesta.datos.nombreCompleto)
         localStorage.setItem('nombreRol', respuesta.datos.nombreRol ?? '')
         localStorage.setItem('codigoRol', String(respuesta.datos.codigoRol ?? ''))
-        localStorage.setItem('modulos', JSON.stringify(respuesta.datos.modulos))
-        navigate('/dashboard')
+        localStorage.setItem('modulos', JSON.stringify(modulos))
+        navigate('/dashboard', { replace: true })
       } else {
         setMensaje(respuesta.mensaje || 'Credenciales incorrectos.')
       }
