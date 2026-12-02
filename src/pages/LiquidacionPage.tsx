@@ -99,7 +99,7 @@ export default function LiquidacionPage() {
     const k = denomKey(tipo, denom)
     const activa = Number(efectivo[k] || 0) > 0
     if (activa) { setDenomEdit(p => ({ ...p, [k]: !p[k] })); return }
-    setEfectivo(p => ({ ...p, [k]: 1 })); setDenomEdit(p => ({ ...p, [k]: true }))
+    setDenomEdit(p => ({ ...p, [k]: true }))
   }
 
   const SelectorDenoms = ({ items }: { items: typeof DENOMS }) => {
@@ -114,7 +114,7 @@ export default function LiquidacionPage() {
         })}
       </div>
       {!!editando.length && <div className="table-responsive mt-2"><table className="table table-sm align-middle mb-0"><thead><tr><th>Denominación</th><th style={{ width: 110 }}>Cantidad</th><th className="text-end">Subtotal</th><th></th></tr></thead><tbody>
-        {editando.map(d => { const k = denomKey(d.tipo, d.denominacion); const cant = Number(efectivo[k] || 0); return <tr key={k}><td>{d.label}</td><td><input className="form-control form-control-sm" type="number" min={0} value={cant} onChange={e => setCant(d.tipo, d.denominacion, Number(e.target.value || 0))} /></td><td className="text-end">{q(d.denominacion * cant)}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => setDenomEdit(p => ({ ...p, [k]: false }))}>Cerrar</button></td></tr> })}
+        {editando.map(d => { const k = denomKey(d.tipo, d.denominacion); const cant = Number(efectivo[k] || 0); return <tr key={k}><td>{d.label}</td><td><input className="form-control form-control-sm" type="number" min={0} value={cant === 0 ? '' : cant} placeholder="0" onChange={e => setCant(d.tipo, d.denominacion, e.target.value === '' ? 0 : Number(e.target.value))} /></td><td className="text-end">{q(d.denominacion * cant)}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => setDenomEdit(p => ({ ...p, [k]: false }))}>Cerrar</button></td></tr> })}
       </tbody></table></div>}
     </div>
   }
