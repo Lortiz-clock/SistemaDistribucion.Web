@@ -41,7 +41,8 @@ function Login() {
         localStorage.setItem('nombreRol', respuesta.datos.nombreRol ?? '')
         localStorage.setItem('codigoRol', String(respuesta.datos.codigoRol ?? ''))
         localStorage.setItem('modulos', JSON.stringify(modulos))
-        navigate('/dashboard', { replace: true })
+        const primerModulo = modulos[0]?.rutaFront || '/dashboard'
+        navigate(primerModulo, { replace: true })
       } else {
         setMensaje(respuesta.mensaje || 'Credenciales incorrectos.')
       }

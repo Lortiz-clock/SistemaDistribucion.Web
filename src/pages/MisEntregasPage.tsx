@@ -17,7 +17,6 @@ const mensajeError = (error: unknown, fallback: string) => {
   return e.response?.data?.mensaje || e.message || fallback
 }
 
-
 export default function MisEntregasPage() {
   const [items, setItems] = useState<PedidoOperacion[]>([])
   const [msg, setMsg] = useState('')
@@ -74,18 +73,35 @@ export default function MisEntregasPage() {
         const mi = r.exito ? (r.datos ?? null) : null
         const rol = (localStorage.getItem('nombreRol') || '').toLowerCase()
         const admin = rol === 'admin' || rol === 'administradores'
-        if (mi) { setCodigoRepartidor(mi); await cargar(mi) }
-        else if (admin) { setEsAdmin(true); await cargarRepartidores() }
-        else setMsg('Tu usuario no tiene repartidor asociado.')
+        setEsAdmin(admin)
+        if (!admin && mi) {
+          setCodigoRepartidor(mi)
+          await cargar(mi)
+        } else if (admin) {
+          await cargarRepartidores()
+        } else {
+          setMsg('Tu usuario no tiene repartidor asociado.')
+        }
       } catch (e: any) {
         const rol = (localStorage.getItem('nombreRol') || '').toLowerCase()
         const admin = rol === 'admin' || rol === 'administradores'
+        setEsAdmin(admin)
         setMsg(e?.response?.data?.mensaje || e?.message || 'No se pudo identificar el repartidor.')
-        if (admin) { setEsAdmin(true); await cargarRepartidores() }
+        if (admin) { await cargarRepartidores() }
       }
       finally { setCargando(false) }
     })()
   }, [])
+
+  const seleccionarRepartidor = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const cod = Number(e.target.value)
+    if (!cod || Number.isNaN(cod)) { setCodigoRepartidor(null); setItems([]); setAbierto(null); setDetalles({}); setMsg(''); return }
+    setCodigoRepartidor(cod)
+    setAbierto(null)
+    setDetalles({})
+    setMsg('')
+    void cargar(cod)
+  }
 
   const verDetalle = async (codigoPedido: number) => {
     if (abierto === codigoPedido) { setAbierto(null); return }
@@ -178,7 +194,6 @@ export default function MisEntregasPage() {
   const pendientes = items.filter(p => p.codigoEstadoPedido === 4)
   const atendidos = items.filter(p => p.codigoEstadoPedido !== 4)
   const total = items.reduce((a, p) => a + Number(p.totalVenta || 0), 0)
-  const nombreRepartidor = repartidores.find(x => x.repartidor.codigoRepartidor === codigoRepartidor)?.repartidor.nombreEmpleado
 
   const verEntregasRep = async (cod: number) => { setCodigoRepartidor(cod); setAbierto(null); setDetalles({}); setMsg(''); await cargar(cod) }
   const volverLista = async () => { setCodigoRepartidor(null); setItems([]); setAbierto(null); setDetalles({}); setMsg(''); await cargarRepartidores() }
@@ -219,44 +234,58 @@ export default function MisEntregasPage() {
     </td></tr>}
   </>)
 
-  if (esAdmin && !codigoRepartidor) {
-    return <div className="container-fluid">
-      <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-        <h3 className="mb-0">Entregas por repartidor</h3>
-        <button className="btn btn-outline-secondary btn-sm" onClick={() => void cargarRepartidores()} disabled={cargando}>Refrescar</button>
-      </div>
-      {msg && <div className="alert alert-info py-2">{msg}</div>}
-      {cargando ? <div className="text-muted">Cargando...</div> :
-      <div className="table-responsive"><table className="table table-sm align-middle"><thead><tr><th>Repartidor</th><th className="text-end">Pendientes</th><th className="text-end">Entregados</th><th className="text-end">Rechazados</th><th className="text-end">Total</th><th></th></tr></thead><tbody>
-        {repartidores.map(r => <tr key={r.repartidor.codigoRepartidor}>
-          <td data-label="Repartidor">{r.repartidor.nombreEmpleado || `Repartidor ${r.repartidor.codigoRepartidor}`}</td>
-          <td data-label="Pendientes" className="text-end"><span className="badge text-bg-warning">{r.pendientes}</span></td>
-          <td data-label="Entregados" className="text-end"><span className="badge text-bg-success">{r.entregados}</span></td>
-          <td data-label="Rechazados" className="text-end"><span className="badge text-bg-danger">{r.rechazados}</span></td>
-          <td data-label="Total" className="text-end">{r.total}</td>
-          <td data-label="Acción" className="col-acciones text-end"><div className="d-flex justify-content-end"><button className="btn btn-sm btn-primary" onClick={() => void verEntregasRep(r.repartidor.codigoRepartidor)}>Ver entregas</button></div></td>
-        </tr>)}
-        {!repartidores.length && <tr><td colSpan={6} className="text-muted sin-registros">No hay repartidores activos.</td></tr>}
-      </tbody></table></div>}
-    </div>
-  }
-
   return <div className="container-fluid">
     <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
       <div className="d-flex gap-2 align-items-center flex-wrap">
-        {esAdmin && <button className="btn btn-outline-secondary btn-sm" onClick={() => void volverLista()}>Volver</button>}
-        <h3 className="mb-0">{esAdmin ? `Entregas de ${nombreRepartidor || `repartidor ${codigoRepartidor}`}` : 'Mis entregas'}</h3>
-        {codigoRepartidor ? <span className="badge text-bg-secondary">Repartidor {codigoRepartidor}</span> : null}
+        {esAdmin && <button className="btn btn-outline-secondary btn-sm" onClick={() => void volverLista()} disabled={cargando}>Volver</button>}
+        <h3 className="mb-0">{esAdmin ? 'Entregas por repartidor' : 'Mis entregas'}</h3>
       </div>
       <div className="d-flex gap-2 align-items-center flex-wrap">
         <span className="badge text-bg-warning">Pendientes {pendientes.length}</span>
         <span className="badge text-bg-success">Entregados {items.filter(x => x.codigoEstadoPedido === 7).length}</span>
         <span className="badge text-bg-danger">Rechazados {items.filter(x => x.codigoEstadoPedido === 6).length}</span>
         <button className="btn btn-outline-secondary btn-sm" onClick={() => void cargar()} disabled={cargando}>Refrescar</button>
-        <div className="fw-bold">Total a cobrar: Q {total.toFixed(2)}</div>
+        {codigoRepartidor && <div className="fw-bold">Total a cobrar: Q {total.toFixed(2)}</div>}
       </div>
     </div>
+
+    {esAdmin && (
+      <div className="mb-3">
+        <label className="form-label fw-semibold">Seleccionar repartidor</label>
+        <select className="form-select" value={codigoRepartidor ?? ''} onChange={seleccionarRepartidor}>
+          <option value="">-- Seleccione un repartidor --</option>
+          {repartidores.map(r => (
+            <option key={r.repartidor.codigoRepartidor} value={r.repartidor.codigoRepartidor}>
+              {r.repartidor.nombreEmpleado}
+            </option>
+          ))}
+        </select>
+      </div>
+    )}
+
     {msg && <div className="alert alert-info py-2">{msg}</div>}
+
+    {esAdmin && !codigoRepartidor && (
+      <div className="card mb-3">
+        <div className="card-header fw-semibold">Resumen por repartidor</div>
+        <div className="table-responsive">
+          <table className="table table-sm align-middle mb-0">
+            <thead><tr><th>Repartidor</th><th className="text-end">Pendientes</th><th className="text-end">Entregados</th><th className="text-end">Rechazados</th><th className="text-end">Total</th><th>Acción</th></tr></thead>
+            <tbody>
+              {repartidores.map(r => <tr key={r.repartidor.codigoRepartidor}>
+                <td data-label="Repartidor">{r.repartidor.nombreEmpleado || `Repartidor ${r.repartidor.codigoRepartidor}`}</td>
+                <td data-label="Pendientes" className="text-end"><span className="badge text-bg-warning">{r.pendientes}</span></td>
+                <td data-label="Entregados" className="text-end"><span className="badge text-bg-success">{r.entregados}</span></td>
+                <td data-label="Rechazados" className="text-end"><span className="badge text-bg-danger">{r.rechazados}</span></td>
+                <td data-label="Total" className="text-end">{r.total}</td>
+                <td data-label="Acción" className="text-end"><button className="btn btn-sm btn-primary" onClick={() => void verEntregasRep(r.repartidor.codigoRepartidor)}>Ver entregas</button></td>
+              </tr>)}
+              {!repartidores.length && <tr><td colSpan={6} className="text-muted sin-registros">No hay repartidores activos.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
 
     {rechazo && <div className="card mb-3 border-danger"><div className="card-body py-3">
       <div className="fw-semibold mb-2">Rechazar pedido #{rechazo.codigoPedido}</div>
@@ -316,26 +345,28 @@ export default function MisEntregasPage() {
       <div className="text-muted small mt-2">La devolución descuenta del total a liquidar, deja constancia por producto y no libera reserva hasta la liquidación.</div>
     </div></div>}
 
-    <div className="card mb-3"><div className="card-header fw-semibold">Pendientes de entregar</div>
-      <div className="table-responsive"><table className="table table-sm align-middle mb-0">
-        <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
-        <tbody>
-          {pendientes.map(renderFila)}
-          {!pendientes.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos pendientes.</td></tr>}
-        </tbody>
-      </table></div>
-    </div>
+    {codigoRepartidor && (
+      <>
+        <div className="card mb-3"><div className="card-header fw-semibold">Pendientes de entregar</div>
+          <div className="table-responsive"><table className="table table-sm align-middle mb-0">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
+            <tbody>
+              {pendientes.map(renderFila)}
+              {!pendientes.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos pendientes.</td></tr>}
+            </tbody>
+          </table></div>
+        </div>
 
-    <div className="card"><div className="card-header fw-semibold">Entregados y rechazados</div>
-      <div className="table-responsive"><table className="table table-sm align-middle mb-0">
-        <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
-        <tbody>
-          {atendidos.map(renderFila)}
-          {!atendidos.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos entregados o rechazados.</td></tr>}
-        </tbody>
-      </table></div>
-    </div>
+        <div className="card"><div className="card-header fw-semibold">Entregados y rechazados</div>
+          <div className="table-responsive"><table className="table table-sm align-middle mb-0">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Ubicación</th><th className="text-end">Total</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead>
+            <tbody>
+              {atendidos.map(renderFila)}
+              {!atendidos.length && !cargando && <tr><td colSpan={8} className="text-muted sin-registros">No hay pedidos entregados o rechazados.</td></tr>}
+            </tbody>
+          </table></div>
+        </div>
+      </>
+    )}
   </div>
 }
-
-
