@@ -71,14 +71,14 @@ const definicionGrupos = [
   {
     nombre: 'Administracion',
     icono: ShieldUser,
-    prefijos: ['/dashboard/usuarios', '/dashboard/roles', '/dashboard/modulos', '/dashboard/empleados', '/dashboard/puestos', '/dashboard/repartidores', '/dashboard/notificacion-destinatarios'],
+    prefijos: ['/dashboard/usuarios', '/dashboard/roles', '/dashboard/modulos', '/dashboard/empleados', '/dashboard/puestos', '/dashboard/notificacion-destinatarios'],
     items: [
       { contiene: '/dashboard/usuarios', nombre: 'Usuarios' },
       { contiene: '/dashboard/roles', nombre: 'Roles' },
       { contiene: '/dashboard/modulos', nombre: 'Modulos' },
       { contiene: '/dashboard/empleados', nombre: 'Empleados' },
       { contiene: '/dashboard/puestos', nombre: 'Puestos' },
-       { contiene: '/dashboard/repartidores', nombre: 'Repartidores' },
+
        { contiene: '/dashboard/notificacion-destinatarios', nombre: 'Destinatarios Notificaciones' }
     ]
   }

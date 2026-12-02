@@ -7,6 +7,7 @@ export const confirmarPreparado = async (codigoPedido: number) => (await api.pos
 export const obtenerCarga = async () => (await api.get<RespuestaApi<PedidoOperacion[]>>('/api/OperacionesPedido/Carga')).data
 export const asignarDespacho = async (payload: { codigoRepartidor: number; pedidos: number[] }) => (await api.post<RespuestaApi<number>>('/api/OperacionesPedido/Despacho/Asignar', payload)).data
 export const confirmarCargaDespacho = async (codigoDespacho: number) => (await api.post<RespuestaApi<number>>(`/api/OperacionesPedido/Despacho/${codigoDespacho}/ConfirmarCarga`)).data
+export const desasignarDespacho = async (pedidos: number[]) => (await api.post<RespuestaApi<number>>('/api/OperacionesPedido/Despacho/Desasignar', { pedidos })).data
 export const obtenerMiRepartidor = async () => (await api.get<RespuestaApi<number | null>>('/api/OperacionesPedido/MiRepartidor')).data
 export const obtenerMisEntregas = async (codigoRepartidor?: number) => (await api.get<RespuestaApi<PedidoOperacion[]>>('/api/OperacionesPedido/MisEntregas', { params: codigoRepartidor ? { codigoRepartidor } : undefined })).data
 export const marcarEntregado = async (codigoPedido: number) => (await api.post<RespuestaApi<boolean>>(`/api/OperacionesPedido/MisEntregas/${codigoPedido}/Entregado`)).data
@@ -28,3 +29,5 @@ export const detalleDespachoLiquidacion = async (codigoDespacho: number) => (awa
 export const historialLiquidaciones = async () => (await api.get<RespuestaApi<LiquidacionHistorial[]>>('/api/OperacionesPedido/Liquidaciones/Historial')).data
 
 export const obtenerLiquidacionDetalle = async (codigoLiquidacion: number) => (await api.get<RespuestaApi<LiquidacionDetalle>>(`/api/OperacionesPedido/Liquidaciones/${codigoLiquidacion}/Detalle`)).data
+
+export const consultarRepartidores = async () => (await api.get<RespuestaApi<import('../interfaces/RepartidorConsulta').RepartidorConsulta[]>>('/api/Repartidores/ConsultarRepartidores')).data

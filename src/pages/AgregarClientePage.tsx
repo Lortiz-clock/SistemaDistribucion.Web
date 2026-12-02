@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { agregarCliente } from '../services/clienteService'
 import type { AgregarCliente } from '../interfaces/ClientesAgregar'
 import MapaUbicacion from '../components/MapaUbicacion'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './AgregarClientePage.css'
 
 const dentroDeGuatemala = (lat: number, lng: number) =>
@@ -12,6 +14,7 @@ export default function AgregarClientePage() {
   const navigate = useNavigate()
 
   const [nombre, setNombre] = useState('')
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
   const [nit, setNit] = useState('')
   const [telefono, setTelefono] = useState('')
   const [direccion, setDireccion] = useState('')
@@ -92,13 +95,17 @@ export default function AgregarClientePage() {
         return
       }
       if (!dentroDeGuatemala(lat, lng)) {
-        const seguir = window.confirm(
-          'Estas coordenadas quedan fuera de Guatemala. ¿Guardar de todos modos?'
-        )
-        if (!seguir) return
+        confirmarAccion('Estas coordenadas quedan fuera de Guatemala. ¿Guardar de todos modos?', async () => {
+          await continuarGuardado(lat, lng)
+        })
+        return
       }
     }
 
+    await continuarGuardado(lat, lng)
+  }
+
+  const continuarGuardado = async (lat: number | null, lng: number | null) => {
     const dto: AgregarCliente = {
       nombre: nombre.trim(),
       nit: nit.trim(),
@@ -306,6 +313,7 @@ export default function AgregarClientePage() {
           </form>
         </div>
       </div>
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarEmpleados, eliminarEmpleado } from '../services/empleadoServices'
 import type { EmpleadoConsulta } from '../interfaces/EmpleadoConsulta'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './ProveedorPage.css' // se reutilizan los estilos de Proveedores
 
 const nombreCompleto = (e: EmpleadoConsulta) =>
@@ -16,6 +18,7 @@ export default function EmpleadoPage() {
 
   const [seleccionado, setSeleccionado] = useState<EmpleadoConsulta | null>(null)
   const [mostrarModal, setMostrarModal] = useState(false)
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const navigate = useNavigate()
 
@@ -52,15 +55,16 @@ export default function EmpleadoPage() {
     }
   }
 
-  const borrarEmpleado = async (codigoEmpleado: number) => {
-    if (!window.confirm('¿Desactivar este empleado? Quedará inactivo, pero se conserva su historial.')) return
-    try {
-      const respuesta = await eliminarEmpleado(codigoEmpleado)
-      setMensaje(respuesta.mensaje)
-      if (respuesta.exito) await cargarEmpleados()
-    } catch {
-      setMensaje('No se pudo borrar el empleado.')
-    }
+  const borrarEmpleado = (codigoEmpleado: number) => {
+    confirmarAccion('¿Desactivar este empleado? Quedará inactivo, pero se conserva su historial.', async () => {
+      try {
+        const respuesta = await eliminarEmpleado(codigoEmpleado)
+        setMensaje(respuesta.mensaje)
+        if (respuesta.exito) await cargarEmpleados()
+      } catch {
+        setMensaje('No se pudo borrar el empleado.')
+      }
+    })
   }
 
   useEffect(() => {
@@ -201,6 +205,7 @@ export default function EmpleadoPage() {
           </div>
         </div>
       )}
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

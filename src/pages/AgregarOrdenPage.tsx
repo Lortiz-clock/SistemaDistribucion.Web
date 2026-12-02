@@ -5,6 +5,8 @@ import './AgregarOrdenPage.css'
 import { consultarProducto } from '../services/productoService'
 import { consultarProveedor } from '../services/proveedorServices'
 import ProductoBuscador from './ProductoBuscador'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 
 interface ItemCarrito extends DetalleCompraItem {
   nombreProducto: string
@@ -38,6 +40,7 @@ function AgregarOrdenPage() {
 
   const [mensaje, setMensaje] = useState('')
   const [exito, setExito] = useState<boolean | null>(null)
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const redondear05 = (v: number) => Math.ceil((v - 0.000001) * 20) / 20
   const [cajasPedidas, setCajasPedidas] = useState(0)
@@ -124,17 +127,22 @@ function AgregarOrdenPage() {
     setCarrito(carrito.filter((_, i) => i !== index))
   }
 
-  const cancelarOrden = () => {
-    if (carrito.length > 0) {
-      const confirmar = window.confirm('¿Seguro que deseas cancelar la orden? Se perderán los productos agregados.')
-      if (!confirmar) return
-    }
-
+  const limpiarOrden = () => {
     setCarrito([])
     setOrden({ codigoProveedor: 0, fechaResep: '' })
     limpiarProducto()
     setMensaje('')
     setExito(null)
+  }
+
+  const cancelarOrden = () => {
+    if (carrito.length > 0) {
+      confirmarAccion('¿Seguro que deseas cancelar la orden? Se perderán los productos agregados.', () => {
+        limpiarOrden()
+      })
+      return
+    }
+    limpiarOrden()
   }
 
   const guardarOrdenCompleta = async (evento: React.FormEvent) => {
@@ -349,6 +357,7 @@ function AgregarOrdenPage() {
           </form>
         </div>
       </div>
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

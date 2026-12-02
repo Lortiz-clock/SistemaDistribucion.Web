@@ -5,6 +5,7 @@ export interface PedidoConsulta {
   nit?: string | null
   direccion?: string | null
   codigoEmpleado: number
+  nombreVendedor?: string
   fechaPedido: string
   fechaVenta: string
   fechaEntregaProgramada?: string | null

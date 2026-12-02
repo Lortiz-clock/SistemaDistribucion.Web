@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarCategorias, eliminarCategoria } from '../services/categoriaServices'
 import type { CategoriaConsulta } from '../interfaces/CategoriaConsulta'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './ProveedorPage.css' // se reutilizan los estilos de Proveedores
 
 export default function CategoriaPage() {
@@ -11,6 +13,7 @@ export default function CategoriaPage() {
 
   const [seleccionada, setSeleccionada] = useState<CategoriaConsulta | null>(null)
   const [mostrarModal, setMostrarModal] = useState(false)
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const navigate = useNavigate()
 
@@ -47,16 +50,16 @@ export default function CategoriaPage() {
     }
   }
 
-  const desactivarCategoria = async (codigoCategoria: number) => {
-    if (!window.confirm('¿Desactivar esta categoría? Quedará inactiva, pero se conserva su historial.')) return
-
-    try {
-      const respuesta = await eliminarCategoria(codigoCategoria)
-      setMensaje(respuesta.mensaje)
-      if (respuesta.exito) await cargarCategorias()
-    } catch {
-      setMensaje('No se pudo desactivar la categoría.')
-    }
+  const desactivarCategoria = (codigoCategoria: number) => {
+    confirmarAccion('¿Desactivar esta categoría? Quedará inactiva, pero se conserva su historial.', async () => {
+      try {
+        const respuesta = await eliminarCategoria(codigoCategoria)
+        setMensaje(respuesta.mensaje)
+        if (respuesta.exito) await cargarCategorias()
+      } catch {
+        setMensaje('No se pudo desactivar la categoría.')
+      }
+    })
   }
 
   useEffect(() => {
@@ -175,6 +178,7 @@ export default function CategoriaPage() {
           </div>
         </div>
       )}
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

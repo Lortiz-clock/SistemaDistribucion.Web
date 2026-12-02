@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarMotivosNoVisita, desactivarMotivoNoVisita } from '../services/motivoNoVisitaServices'
 import type { MotivoNoVisitaConsulta } from '../interfaces/MotivoNoVisitaConsulta'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './ProveedorPage.css' // se reutilizan los estilos de Proveedores
 
 export default function MotivoNoVisitaPage() {
   const [motivos, setMotivos] = useState<MotivoNoVisitaConsulta[]>([])
   const [mensaje, setMensaje] = useState('')
   const [busqueda, setBusqueda] = useState('')
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const navigate = useNavigate()
 
@@ -33,16 +36,16 @@ export default function MotivoNoVisitaPage() {
     }
   }
 
-  const desactivar = async (codigoMotivo: number) => {
-    if (!window.confirm('¿Desactivar este motivo? Quedará inactivo, pero se conserva su historial.')) return
-
-    try {
-      const respuesta = await desactivarMotivoNoVisita(codigoMotivo)
-      setMensaje(respuesta.mensaje)
-      if (respuesta.exito) await cargar()
-    } catch {
-      setMensaje('No se pudo desactivar el motivo.')
-    }
+  const desactivar = (codigoMotivo: number) => {
+    confirmarAccion('¿Desactivar este motivo? Quedará inactivo, pero se conserva su historial.', async () => {
+      try {
+        const respuesta = await desactivarMotivoNoVisita(codigoMotivo)
+        setMensaje(respuesta.mensaje)
+        if (respuesta.exito) await cargar()
+      } catch {
+        setMensaje('No se pudo desactivar el motivo.')
+      }
+    })
   }
 
   useEffect(() => {
@@ -142,6 +145,7 @@ export default function MotivoNoVisitaPage() {
           </div>
         </div>
       </div>
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

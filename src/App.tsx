@@ -1,4 +1,4 @@
-
+﻿
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Login from './pages/Login'
 import Layout from './components/Layout'
@@ -10,77 +10,73 @@ import ProductoPage from './pages/ProductoPage'
 import AgregarProductoPage from './pages/AgregarProductoPage'
 import EditarProductoPage from './pages/EditarProductoPage'
 
-// Importaciones del módulo de Proveedores
+// Importaciones del mÃ³dulo de Proveedores
 import ProveedorPage from './pages/ProveedorPage'
 import AgregarProveedorPage from './pages/AgregarProveedorPage'
 import EditarProveedorPage from './pages/EditarProveedorPage'
 
-// Importaciones del módulo de Orden de Compra
+// Importaciones del mÃ³dulo de Orden de Compra
 import AgregarOrdenPage from './pages/AgregarOrdenPage'
 import ListarOrdenesPage from './pages/ListarOrdenesPage'
 import EditarOrdenPage from './pages/EditarOrdenPage'
 
-// Importaciones del módulo de Módulos
+// Importaciones del mÃ³dulo de MÃ³dulos
 import ModulosPage from './pages/ModulosPage'
 import AgregarModuloPage from './pages/AgregarModuloPage'
 import EditarModuloPage from './pages/EditarModuloPage'
 
-// Importaciones del módulo de Roles
+// Importaciones del mÃ³dulo de Roles
 import RolesPage from './pages/RolesPage'
 import RolFormularioPage from './pages/RolFormularioPage'
 
-// Importaciones del módulo de Recepción
+// Importaciones del mÃ³dulo de RecepciÃ³n
 import RecepcionPage from './pages/RecepcionPage'
 
-// Importaciones del módulo de Empleados
+// Importaciones del mÃ³dulo de Empleados
 import EmpleadoPage from './pages/EmpleadoPage'
 import AgregarEmpleadoPage from './pages/AgregarEmpleadoPage'
 import EditarEmpleadoPage from './pages/EditarEmpleadoPage'
 
-// Importaciones del módulo de Categorías
+// Importaciones del mÃ³dulo de CategorÃ­as
 import CategoriaPage from './pages/CategoriaPage'
 import AgregarCategoriaPage from './pages/AgregarCategoriaPage'
 import EditarCategoriaPage from './pages/EditarCategoriaPage'
 
-// Importaciones del módulo de Inventario
+// Importaciones del mÃ³dulo de Inventario
 import InventarioPage from './pages/InventarioPage'
 import AjusteInventarioPage from './pages/AjusteInventarioPage'
 
-// Importaciones del módulo de Clientes
+// Importaciones del mÃ³dulo de Clientes
 import ClientesPage from './pages/ClientesPage'
 import AgregarClientePage from './pages/AgregarClientePage'
 import EditarClientePage from './pages/EditarClientePage'
 
-// Importaciones del módulo de Vendedores
+// Importaciones del mÃ³dulo de Vendedores
 import VendedorPage from './pages/VendedorPage'
 import AgregarVendedorPage from './pages/AgregarVendedorPage'
 import EditarVendedorPage from './pages/EditarVendedorPage'
 
-// Importaciones del módulo de Repartidores
-import RepartidorPage from './pages/RepartidorPage'
-import AgregarRepartidorPage from './pages/AgregarRepartidorPage'
-import EditarRepartidorPage from './pages/EditarRepartidorPage'
 
-// Importaciones del módulo de Puestos
+// Importaciones del mÃ³dulo de Puestos
 import PuestoPage from './pages/PuestoPage'
 import AgregarPuestoPage from './pages/AgregarPuestoPage'
 import EditarPuestoPage from './pages/EditarPuestoPage'
 
-// Importaciones del módulo de Marcas
+// Importaciones del mÃ³dulo de Marcas
 import MarcaPage from './pages/MarcaPage'
 import AgregarMarcaPage from './pages/AgregarMarcaPage'
 import EditarMarcaPage from './pages/EditarMarcaPage'
 
-// Importaciones del módulo de Motivos de No Visita
+// Importaciones del mÃ³dulo de Motivos de No Visita
 import MotivoNoVisitaPage from './pages/MotivoNoVisitaPage'
 import AgregarMotivoNoVisitaPage from './pages/AgregarMotivoNoVisitaPage'
 import EditarMotivoNoVisitaPage from './pages/EditarMotivoNoVisitaPage'
-// Importaciones del módulo de Rutas
+// Importaciones del mÃ³dulo de Rutas
 import RutaPage from './pages/RutaPage'
 import AgregarRutaPage from './pages/AgregarRutaPage'
 import EditarRutaPage from './pages/EditarRutaPage'
 
-// Importaciones del módulo de Clientes por Ruta
+// Importaciones del mÃ³dulo de Clientes por Ruta
 import ClienteRutaPage from './pages/ClienteRutaPage'
 import AgregarClienteRutaPage from './pages/AgregarClienteRutaPage'
 import EditarClienteRutaPage from './pages/EditarClienteRutaPage'
@@ -105,7 +101,7 @@ function RutaProtegida({ children }: { children: ReactNode }) {
   return estaLogueado ? children : <Navigate to="/" replace />
 }
 
-// Lee los módulos permitidos del localStorage (guardados en el login)
+// Lee los mÃ³dulos permitidos del localStorage (guardados en el login)
 const obtenerModulos = () => {
   try {
     return JSON.parse(localStorage.getItem('modulos') ?? '[]')
@@ -114,7 +110,7 @@ const obtenerModulos = () => {
   }
 }
 
-// Verifica que la ruta visitada esté entre los módulos del usuario
+// Verifica que la ruta visitada estÃ© entre los mÃ³dulos del usuario
 function RutaModulo({ children }: { children: ReactNode }) {
   const location = useLocation()
   const segmentos = location.pathname.split('/')
@@ -145,89 +141,85 @@ function App() {
         >
           <Route index element={<Navigate to={obtenerModulos()[0]?.rutaFront ?? '/'} replace />} />
 
-          {/* RUTAS DEL MÓDULO USUARIOS */}
+          {/* RUTAS DEL MÃ“DULO USUARIOS */}
           <Route path="usuarios" element={<RutaModulo><UsuarioPage /></RutaModulo>} />
           <Route path="usuarios/agregar" element={<RutaModulo><AgregarUsuarioPage /></RutaModulo>} />
           <Route path="usuarios/editar/:codigoUsuario" element={<RutaModulo><EditarUsuarioPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO PRODUCTOS */}
+          {/* RUTAS DEL MÃ“DULO PRODUCTOS */}
           <Route path="productos" element={<RutaModulo><ProductoPage /></RutaModulo>} />
           <Route path="productos/agregar" element={<RutaModulo><AgregarProductoPage /></RutaModulo>} />
           <Route path="productos/editar/:codigoProducto" element={<RutaModulo><EditarProductoPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO PROVEEDORES */}
+          {/* RUTAS DEL MÃ“DULO PROVEEDORES */}
           <Route path="proveedores" element={<RutaModulo><ProveedorPage /></RutaModulo>} />
           <Route path="proveedores/agregar" element={<RutaModulo><AgregarProveedorPage /></RutaModulo>} />
           <Route path="proveedores/editar/:codigoProveedor" element={<RutaModulo><EditarProveedorPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO ORDEN DE COMPRA */}
+          {/* RUTAS DEL MÃ“DULO ORDEN DE COMPRA */}
           <Route path="ordenes/nueva" element={<RutaModulo><AgregarOrdenPage /></RutaModulo>} />
           <Route path="ordenes/listar" element={<RutaModulo><ListarOrdenesPage /></RutaModulo>} />
           <Route path="ordenes/editar/:codigoCompra" element={<RutaModulo><EditarOrdenPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO MÓDULOS */}
+          {/* RUTAS DEL MÃ“DULO MÃ“DULOS */}
           <Route path="modulos" element={<RutaModulo><ModulosPage /></RutaModulo>} />
           <Route path="modulos/nuevo" element={<RutaModulo><AgregarModuloPage /></RutaModulo>} />
           <Route path="modulos/editar/:codigoModulo" element={<RutaModulo><EditarModuloPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO ROLES */}
+          {/* RUTAS DEL MÃ“DULO ROLES */}
           <Route path="roles" element={<RutaModulo><RolesPage /></RutaModulo>} />
           <Route path="roles/nuevo" element={<RutaModulo><RolFormularioPage /></RutaModulo>} />
           <Route path="roles/editar/:codigoRol" element={<RutaModulo><RolFormularioPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO RECEPCIÓN */}
+          {/* RUTAS DEL MÃ“DULO RECEPCIÃ“N */}
           <Route path="recepcion" element={<RutaModulo><RecepcionPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO INVENTARIO */}
+          {/* RUTAS DEL MÃ“DULO INVENTARIO */}
           <Route path="inventario" element={<RutaModulo><InventarioPage /></RutaModulo>} />
           <Route path="inventario/ajustes" element={<RutaModulo><AjusteInventarioPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO CLIENTES */}
+          {/* RUTAS DEL MÃ“DULO CLIENTES */}
           <Route path="clientes" element={<RutaModulo><ClientesPage /></RutaModulo>} />
           <Route path="clientes/agregar" element={<RutaModulo><AgregarClientePage /></RutaModulo>} />
           <Route path="clientes/editar/:codigoCliente" element={<RutaModulo><EditarClientePage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO EMPLEADOS */}
+          {/* RUTAS DEL MÃ“DULO EMPLEADOS */}
           <Route path="empleados" element={<RutaModulo><EmpleadoPage /></RutaModulo>} />
           <Route path="empleados/agregar" element={<RutaModulo><AgregarEmpleadoPage /></RutaModulo>} />
           <Route path="empleados/editar/:codigoEmpleado" element={<RutaModulo><EditarEmpleadoPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO CATEGORÍAS */}
+          {/* RUTAS DEL MÃ“DULO CATEGORÃAS */}
           <Route path="categorias" element={<RutaModulo><CategoriaPage /></RutaModulo>} />
           <Route path="categorias/agregar" element={<RutaModulo><AgregarCategoriaPage /></RutaModulo>} />
           <Route path="categorias/editar/:codigoCategoria" element={<RutaModulo><EditarCategoriaPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO VENDEDORES */}
+          {/* RUTAS DEL MÃ“DULO VENDEDORES */}
           <Route path="vendedores" element={<RutaModulo><VendedorPage /></RutaModulo>} />
           <Route path="vendedores/agregar" element={<RutaModulo><AgregarVendedorPage /></RutaModulo>} />
           <Route path="vendedores/editar/:codigoVendedor" element={<RutaModulo><EditarVendedorPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO REPARTIDORES */}
-          <Route path="repartidores" element={<RutaModulo><RepartidorPage /></RutaModulo>} />
-          <Route path="repartidores/agregar" element={<RutaModulo><AgregarRepartidorPage /></RutaModulo>} />
-          <Route path="repartidores/editar/:codigoRepartidor" element={<RutaModulo><EditarRepartidorPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO PUESTOS */}
+          {/* RUTAS DEL MÃ“DULO PUESTOS */}
           <Route path="puestos" element={<RutaModulo><PuestoPage /></RutaModulo>} />
           <Route path="puestos/agregar" element={<RutaModulo><AgregarPuestoPage /></RutaModulo>} />
           <Route path="puestos/editar/:codigoPuesto" element={<RutaModulo><EditarPuestoPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO MARCAS */}
+          {/* RUTAS DEL MÃ“DULO MARCAS */}
           <Route path="marca" element={<RutaModulo><MarcaPage /></RutaModulo>} />
           <Route path="marca/agregar" element={<RutaModulo><AgregarMarcaPage /></RutaModulo>} />
           <Route path="marca/editar/:codigoMarca" element={<RutaModulo><EditarMarcaPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO MOTIVOS DE NO VISITA */}
+          {/* RUTAS DEL MÃ“DULO MOTIVOS DE NO VISITA */}
           <Route path="motivos-no-visita" element={<RutaModulo><MotivoNoVisitaPage /></RutaModulo>} />
           <Route path="motivos-no-visita/agregar" element={<RutaModulo><AgregarMotivoNoVisitaPage /></RutaModulo>} />
           <Route path="motivos-no-visita/editar/:codigoMotivo" element={<RutaModulo><EditarMotivoNoVisitaPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO RUTAS */}
+          {/* RUTAS DEL MÃ“DULO RUTAS */}
           <Route path="rutas" element={<RutaModulo><RutaPage /></RutaModulo>} />
           <Route path="rutas/agregar" element={<RutaModulo><AgregarRutaPage /></RutaModulo>} />
           < Route path="rutas/editar/:codigoRuta" element={<RutaModulo><EditarRutaPage /></RutaModulo>} />
 
-          {/* RUTAS DEL MÓDULO CLIENTES POR RUTA */}
+          {/* RUTAS DEL MÃ“DULO CLIENTES POR RUTA */}
           <Route path="asignacion-rutas" element={<RutaModulo><ClienteRutaPage /></RutaModulo>} />
           <Route path="asignacion-rutas/agregar" element={<RutaModulo><AgregarClienteRutaPage /></RutaModulo>} />
           <Route path="asignacion-rutas/editar/:codigoClienteRuta" element={<RutaModulo><EditarClienteRutaPage /></RutaModulo>} />

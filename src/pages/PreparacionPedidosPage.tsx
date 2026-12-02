@@ -71,45 +71,22 @@ export default function PreparacionPedidosPage() {
         for (const producto of productos.datos) unidadesPorProducto.set(producto.codigoProducto, producto.unidadesCaja)
       }
 
-      const doc = new jsPDF({ unit: 'cm', format: 'a4' })
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'cm', format: [13.97, 21.59] })
       const docConTabla = doc as typeof doc & { lastAutoTable?: { finalY: number } }
       doc.setFont('helvetica', 'normal')
-      doc.setFontSize(8)
-      let separador = ''
-      while (doc.getTextWidth(separador) < 17) separador += '-'
-      const margenArriba = 2
-      const margenAbajo = 2
-      const limiteAbajo = 29.7 - margenAbajo
-      const bordesGuion = (data: CellHookData) => {
+      const margenArriba = 0.8
+      const margenAbajo = 0.8
+      const lineaInferior = (data: CellHookData) => {
         const { cell } = data
-        doc.setDrawColor(150)
-        doc.setLineWidth(0.03)
-        doc.setLineDashPattern([0.12, 0.08], 0)
-        doc.line(cell.x, cell.y, cell.x + cell.width, cell.y)
+        doc.setDrawColor(180)
+        doc.setLineWidth(0.02)
         doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height)
-        doc.line(cell.x, cell.y, cell.x, cell.y + cell.height)
-        doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height)
-        doc.setLineDashPattern([], 0)
       }
       let y = margenArriba
 
-      pedidos.forEach((pedido, indice) => {
-        if (y + 5 > limiteAbajo) { doc.addPage(); y = margenArriba }
+      pedidos.forEach((pedido, index) => {
+        if (index > 0) { doc.addPage(); y = margenArriba }
         const h = pedido.encabezado
-        doc.setFont('helvetica', 'normal')
-        if (indice > 0) {
-          doc.setFontSize(8)
-          doc.text(separador, 2, y)
-          y += 0.6
-        }
-        doc.setFontSize(10)
-        doc.text(`Fecha: ${formatoFecha(h.fechaPedido)}`, 2, y + 0.8)
-        doc.text(`Nombre: ${h.nombreCliente || '-'}`, 2, y + 1.6)
-        doc.text(`Dirección: ${h.direccion || '-'}`, 2, y + 2.4)
-        doc.text(`NIT: ${h.nit || '-'}`, 2, y + 3.2)
-        doc.text(`Pedido número: ${h.codigoPedido}`, 19, y + 0.8, { align: 'right' })
-        doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 19, y + 1.6, { align: 'right' })
-        y += 4
 
         const agrupado = new Map<number, { nombre: string; unidadesCaja: number; cantidad: number; precio: number }>()
         for (const d of (pedido.detalle || [])) {
@@ -140,31 +117,37 @@ export default function PreparacionPedidosPage() {
         })
         const totalPedido = Array.from(agrupado.values()).reduce((acc, d) => acc + (d.cantidad * d.precio), 0)
 
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(10)
+        doc.text(`Fecha: ${formatoFecha(h.fechaPedido)}`, 1.5, y + 0.6)
+        doc.text(`Nombre: ${h.nombreCliente || '-'}`, 1.5, y + 1.2)
+        doc.text(`Dirección: ${h.direccion || '-'}`, 1.5, y + 1.8)
+        doc.text(`NIT: ${h.nit || '-'}`, 1.5, y + 2.4)
+        doc.text(`Pedido número: ${h.codigoPedido}`, 20, y + 0.6, { align: 'right' })
+        doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 20, y + 1.2, { align: 'right' })
+        y += 3.2
+
         autoTable(doc, {
           head: [['Cantidad', 'Medida', 'Descripción', 'Precio', 'Total']],
           body: filas,
           foot: [['', '', '', 'TOTAL', formatoQuetzales(totalPedido)]],
           startY: y,
-          margin: { left: 2, right: 2, top: margenArriba, bottom: margenAbajo },
+          margin: { left: 0.5, right: 0.5, top: margenArriba, bottom: margenAbajo },
           theme: 'plain',
-          styles: { fontSize: 8, cellPadding: 0.15 },
-          headStyles: { fontStyle: 'bold', fontSize: 8, halign: 'center', textColor: 0 },
-          footStyles: { fontStyle: 'bold', fontSize: 8, halign: 'right', textColor: 0 },
+          showHead: 'everyPage',
+          styles: { fontSize: 7, cellPadding: 0.08, lineColor: [180, 180, 180], lineWidth: 0, overflow: 'linebreak' },
+          headStyles: { fontStyle: 'bold', fontSize: 7, halign: 'center', textColor: 0 },
+          footStyles: { fontStyle: 'bold', fontSize: 7, halign: 'right', textColor: 0 },
           columnStyles: {
-            0: { cellWidth: 2.2, halign: 'center' },
-            1: { cellWidth: 2.2, halign: 'center' },
-            2: { cellWidth: 3 },
-            3: { cellWidth: 4.6, halign: 'right' },
-            4: { cellWidth: 5, halign: 'right' }
+            0: { cellWidth: 1.7, halign: 'center' },
+            1: { cellWidth: 1.7, halign: 'center' },
+            2: { cellWidth: 8.3 },
+            3: { cellWidth: 4.4, halign: 'right' },
+            4: { cellWidth: 4.49, halign: 'right' }
           },
-          didDrawCell: bordesGuion
+          didDrawCell: lineaInferior
         })
-        y = (docConTabla.lastAutoTable?.finalY ?? y) + 0.9
-        if (indice === pedidos.length - 1 && pedidos.length > 1) {
-          if (y + 0.6 > limiteAbajo) { doc.addPage(); y = margenArriba }
-          doc.setFontSize(8)
-          doc.text(separador, 2, y)
-        }
+        y = (docConTabla.lastAutoTable?.finalY ?? y) + 0.5
       })
       window.open(doc.output('bloburl').toString(), '_blank')
     } catch {

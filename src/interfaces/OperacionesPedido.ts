@@ -1,7 +1,7 @@
 ﻿export interface PedidoOperacion {
   codigoPedido: number; codigoCliente: number; nombreCliente: string; direccion: string; referencia: string;
   latitud?: number | null; longitud?: number | null; fechaPedido: string; fechaEntregaProgramada?: string | null;
-  codigoEstadoPedido: number; nombreEstado: string; codigoRepartidor?: number | null; nombreRepartidor?: string; codigoDespacho?: number | null; estadoDespacho?: string;
+  codigoEstadoPedido: number; nombreEstado: string; codigoEmpleado: number; nombreVendedor: string; codigoRepartidor?: number | null; nombreRepartidor?: string; codigoDespacho?: number | null; estadoDespacho?: string;
   totalVenta: number; totalUnidades: number; observaciones: string;
 }
 export interface ComisionEntrega { codigoComisionEntrega: number; porcentajeMinimo: number; porcentajeMaximo?: number | null; montoPago: number; estado: boolean; }
@@ -16,7 +16,7 @@ export interface LiquidacionHistorial { codigoLiquidacion: number; fechaLiquidac
 
 export interface DespachoPendienteLiquidacion { codigoDespacho: number; codigoRepartidor: number; nombreRepartidor: string; fechaDespacho: string; estado: string; totalPedidos: number; pedidosEntregados: number; pedidosRechazados: number; pedidosOtros: number; totalEntregado: number; totalRechazado: number; totalNotaCarga: number }
 export interface LiquidacionDespachoPedido { codigoPedido: number; nombreCliente: string; codigoEstadoPedido: number; nombreEstado: string; totalEntregado: number; totalRechazado: number; totalPedido: number; yaLiquidado: boolean }
-export interface LiquidacionNovedad { codigoPedido: number; nombreCliente: string; codigoPedidoRechazo: number; codigoPedidoDetalle: number; nombreProducto: string; cantidadRechazada: number; cantidadDevuelta: number; totalNovedad: number; tipoMovimiento: string; motivo?: string | null; fechaRegistro: string }
+export interface LiquidacionNovedad { codigoPedido: number; nombreCliente: string; codigoPedidoRechazo: number; codigoPedidoDetalle: number; nombreProducto: string; unidadesCaja?: number; cantidadRechazada: number; cantidadDevuelta: number; totalNovedad: number; tipoMovimiento: string; motivo?: string | null; fechaRegistro: string }
 export interface LiquidacionDespachoDetalle { codigoDespacho: number; codigoRepartidor: number; nombreRepartidor: string; fechaDespacho: string; estadoDespacho: string; totalNotaCarga: number; pedidos: LiquidacionDespachoPedido[]; novedades: LiquidacionNovedad[] }
 
 export interface EfectivoLiquidacionItem { denominacion: number; tipo: 'BILLETE' | 'MONEDA'; cantidad: number; subtotal: number }

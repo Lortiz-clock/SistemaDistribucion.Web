@@ -1,9 +1,8 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigation } from 'lucide-react'
-import { marcarEntregado, obtenerMiRepartidor, obtenerMisEntregas, registrarDevolucion, registrarRechazo, revertirAEntregado } from '../services/operacionesPedidoService'
+import { consultarRepartidores, marcarEntregado, obtenerMiRepartidor, obtenerMisEntregas, registrarDevolucion, registrarRechazo, revertirAEntregado } from '../services/operacionesPedidoService'
 import { buscarPedido } from '../services/pedidosService'
 import { consultarMotivosNoVisita } from '../services/motivoNoVisitaServices'
-import { consultarRepartidores } from '../services/repartidorServices'
 import type { PedidoOperacion } from '../interfaces/OperacionesPedido'
 import type { PedidoDetalle } from '../interfaces/PedidoConsulta'
 import type { MotivoNoVisitaConsulta } from '../interfaces/MotivoNoVisitaConsulta'
@@ -167,12 +166,12 @@ export default function MisEntregasPage() {
 
   const confirmarDevolucion = async () => {
     if (!devolucion) return
-    const motivo = devolucion.motivoSel === '__otro__' ? devolucion.otro.trim() : devolucion.motivoSel.trim()
-    if (!motivo) { setMsg('Selecciona un motivo de devolución.'); return }
     const detalles = Object.entries(devolucion.cantidades)
       .map(([codigo, cantidad]) => ({ codigoPedidoDetalle: Number(codigo), cantidadDevuelta: Number(cantidad) }))
       .filter(d => d.cantidadDevuelta > 0)
     if (!detalles.length) { setMsg('Indica la cantidad devuelta de al menos un producto.'); return }
+    const motivo = devolucion.motivoSel === '__otro__' ? devolucion.otro.trim() : devolucion.motivoSel.trim()
+    if (!motivo) { setMsg('Selecciona un motivo de devolución para continuar.'); window.alert('Selecciona un motivo de devolución.'); return }
     setProcesando(devolucion.codigoPedido); setMsg('')
     try {
       const r = await registrarDevolucion({ codigoPedido: devolucion.codigoPedido, motivo, detalles })

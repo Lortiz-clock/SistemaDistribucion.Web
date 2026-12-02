@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarPuestos, desactivarPuesto } from '../services/puestoServices'
 import type { PuestoConsulta } from '../interfaces/PuestoConsulta'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './ProveedorPage.css' // se reutilizan los estilos de Proveedores
 
 // El error del servidor llega como "Procedimiento: ... | Mensaje: texto"; se muestra solo el texto
@@ -17,6 +19,7 @@ export default function PuestoPage() {
   const [mensaje, setMensaje] = useState('')
   const [exito, setExito] = useState(true)
   const [busqueda, setBusqueda] = useState('')
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const navigate = useNavigate()
 
@@ -45,18 +48,18 @@ export default function PuestoPage() {
     }
   }
 
-  const desactivar = async (codigoPuesto: number) => {
-    if (!window.confirm('¿Desactivar este puesto? Quedará inactivo, pero se conserva su historial.')) return
-
-    try {
-      const respuesta = await desactivarPuesto(codigoPuesto)
-      setMensaje(respuesta.mensaje)
-      setExito(respuesta.exito)
-      if (respuesta.exito) await cargar()
-    } catch (error) {
-      setMensaje(extraerError(error))
-      setExito(false)
-    }
+  const desactivar = (codigoPuesto: number) => {
+    confirmarAccion('¿Desactivar este puesto? Quedará inactivo, pero se conserva su historial.', async () => {
+      try {
+        const respuesta = await desactivarPuesto(codigoPuesto)
+        setMensaje(respuesta.mensaje)
+        setExito(respuesta.exito)
+        if (respuesta.exito) await cargar()
+      } catch (error) {
+        setMensaje(extraerError(error))
+        setExito(false)
+      }
+    })
   }
 
   useEffect(() => {
@@ -156,6 +159,7 @@ export default function PuestoPage() {
           </div>
         </div>
       </div>
+      <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
     </div>
   )
 }

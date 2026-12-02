@@ -60,7 +60,12 @@ export default function LiquidacionPage() {
   const diferencia = totalRecibido - totalLiquidar
 
   const toggleSeccion = (k: keyof Draft['secciones']) => setSecciones(s => ({ ...s, [k]: !s[k] }))
-  const setCant = (tipo: string, denom: number, cant: number) => setEfectivo(prev => ({ ...prev, [`${tipo}-${denom}`]: Math.max(0, cant) }))
+  const setCant = (tipo: string, denom: number, cant: number) => {
+    const k = `${tipo}-${denom}`
+    const v = Math.max(0, Math.floor(cant))
+    setEfectivo(prev => ({ ...prev, [k]: v }))
+    if (v === 0) setDenomEdit(p => ({ ...p, [k]: false }))
+  }
   const addDeposito = () => { const banco = depBanco.trim(); const numeroBoleta = depBoleta.trim(); const monto = Number(depMonto || 0); if (!banco || !numeroBoleta || monto <= 0) { setMsg('Completa banco, número de boleta y monto.'); return } setDepositos(d => [...d, { banco, numeroBoleta, monto }]); setDepBanco(''); setDepBoleta(''); setDepMonto(0); setMsg('') }
   const addGasto = () => { const desc = gastoDesc.trim(); const monto = Number(gastoMonto || 0); if (!desc || monto <= 0) { setMsg('Ingresa descripción y monto de gasto válido.'); return } setGastos(g => [...g, { descripcion: desc, monto }]); setGastoDesc(''); setGastoMonto(0); setMsg('') }
 
@@ -109,7 +114,7 @@ export default function LiquidacionPage() {
         })}
       </div>
       {!!editando.length && <div className="table-responsive mt-2"><table className="table table-sm align-middle mb-0"><thead><tr><th>Denominación</th><th style={{ width: 110 }}>Cantidad</th><th className="text-end">Subtotal</th><th></th></tr></thead><tbody>
-        {editando.map(d => { const k = denomKey(d.tipo, d.denominacion); const cant = Number(efectivo[k] || 0); return <tr key={k}><td>{d.label}</td><td><input className="form-control form-control-sm" type="number" min={1} value={cant || ''} onChange={e => setCant(d.tipo, d.denominacion, Math.max(1, Number(e.target.value || 0)))} /></td><td className="text-end">{q(d.denominacion * cant)}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => setDenomEdit(p => ({ ...p, [k]: false }))}>Guardar</button></td></tr> })}
+        {editando.map(d => { const k = denomKey(d.tipo, d.denominacion); const cant = Number(efectivo[k] || 0); return <tr key={k}><td>{d.label}</td><td><input className="form-control form-control-sm" type="number" min={0} value={cant} onChange={e => setCant(d.tipo, d.denominacion, Number(e.target.value || 0))} /></td><td className="text-end">{q(d.denominacion * cant)}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => setDenomEdit(p => ({ ...p, [k]: false }))}>Cerrar</button></td></tr> })}
       </tbody></table></div>}
     </div>
   }
@@ -154,21 +159,25 @@ export default function LiquidacionPage() {
       <div className="col-12 col-xl-8">
         {!detalle && <div className="card mb-3"><div className="card-body text-muted">Selecciona una nota de carga para iniciar el cuadre.</div></div>}
 
-        {!!detalle?.novedades?.length && <div className="alert alert-warning py-2">
-          <div className="fw-semibold">Producto rechazado, favor de verificar</div>
-          <div className="table-responsive mt-2"><table className="table table-sm mb-0"><thead><tr><th>Pedido</th><th>Cliente</th><th>Producto</th><th>Movimiento</th><th className="text-end">Rechazado</th><th className="text-end">Devuelto</th><th className="text-end">Monto</th><th>Motivo</th></tr></thead><tbody>
-            {detalle.novedades.map(n => <tr key={`${n.codigoPedidoRechazo}-${n.codigoPedidoDetalle}`}>
+                {!!detalle?.novedades?.length && <div className="alert alert-warning py-2">
+          <div className="fw-semibold">Producto rechazado / devuelto, favor de verificar</div>
+          <div className="table-responsive mt-2"><table className="table table-sm mb-0"><thead><tr><th>Pedido</th><th>Cliente</th><th>Producto</th><th>Movimiento</th><th>Cantidad</th><th className="text-end">Monto</th><th>Motivo</th></tr></thead><tbody>
+            {detalle.novedades.map(n => {
+              const cant = Number(n.cantidadRechazada || 0) + Number(n.cantidadDevuelta || 0)
+              const uc = Number(n.unidadesCaja || 1)
+              const cantTxt = uc > 1 ? cant + ' und (' + (cant / uc).toLocaleString('es-GT', { maximumFractionDigits: 2 }) + ' caja' + (uc !== 1 ? 's' : '') + ')' : cant + ' und'
+              return <tr key={`${n.codigoPedidoRechazo}-${n.codigoPedidoDetalle}`}>
               <td data-label="Pedido">{n.codigoPedido}</td>
               <td data-label="Cliente">{n.nombreCliente}</td>
               <td data-label="Producto">{n.nombreProducto || `Producto ${n.codigoPedidoDetalle}`}</td>
               <td data-label="Movimiento">{n.tipoMovimiento === 'DEVOLUCION' ? 'Devolución' : 'Rechazo'}</td>
-              <td data-label="Rechazado" className="text-end">{n.cantidadRechazada}</td>
-              <td data-label="Devuelto" className="text-end">{n.cantidadDevuelta}</td>
+              <td data-label="Cantidad">{cantTxt}</td>
               <td data-label="Monto" className="text-end">{q(n.totalNovedad)}</td>
               <td data-label="Motivo">{n.motivo || '-'}</td>
-            </tr>)}
-            <tr className="fw-semibold"><td colSpan={6} className="text-end">Total observado</td><td className="text-end">{q(detalle.novedades.reduce((a, n) => a + Number(n.totalNovedad || 0), 0))}</td><td></td></tr>
+            </tr>})}
+            <tr className="fw-semibold"><td colSpan={5} className="text-end">Total observado</td><td className="text-end">{q(detalle.novedades.reduce((a, n) => a + Number(n.totalNovedad || 0), 0))}</td><td></td></tr>
           </tbody></table></div>
+          <div className="small text-muted mt-1">El monto observado ya se descuenta en A liquidar.</div>
         </div>}
 
         <div className="card mb-3"><div className="card-body">
@@ -211,7 +220,7 @@ export default function LiquidacionPage() {
           <div className="row g-2 small">
             <div className="col-6 col-md-3"><div className="text-muted">Total nota</div><strong>{q(totalNotaCarga)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">Entregado</div><strong>{q(totalEntregado)}</strong></div>
-            <div className="col-6 col-md-3"><div className="text-muted">Rechazado</div><strong>{q(totalRechazado)}</strong></div>
+            <div className="col-6 col-md-3"><div className="text-muted">Rechazado/Dev.</div><strong>{q(totalRechazado)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">Gastos</div><strong>{q(totalGastos)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">A liquidar</div><strong className="fs-6">{q(totalLiquidar)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">Efectivo</div><strong>{q(totalEfectivo)}</strong></div>

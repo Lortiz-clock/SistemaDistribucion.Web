@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarClientesRuta, finalizarClienteRuta } from '../services/clienteRutaServices'
 import type { ClienteRutaConsulta } from '../interfaces/ClienteRutaConsulta'
+import { useConfirm } from '../hooks/useConfirm'
+import { ConfirmModal } from '../components/ConfirmModal'
 import './ProveedorPage.css' // se reutilizan los estilos de Proveedores
 
 // El error del servidor llega como "Procedimiento: ... | Mensaje: texto"; se muestra solo el texto
@@ -27,6 +29,7 @@ export default function ClienteRutaPage() {
   const [exito, setExito] = useState(true)
   const [busqueda, setBusqueda] = useState('')
   const [soloVigentes, setSoloVigentes] = useState(true)
+  const { abierto: confirmAbierto, mensaje: confirmMensaje, confirmar: confirmarAccion, ejecutar: ejecutarConfirmar, cancelar: cancelarConfirmar } = useConfirm()
 
   const navigate = useNavigate()
 
@@ -56,18 +59,18 @@ export default function ClienteRutaPage() {
     }
   }
 
-  const finalizar = async (codigoClienteRuta: number) => {
-    if (!window.confirm('¿Finalizar esta asignación? El cliente dejará de visitarse en esta ruta, pero se conserva el historial.')) return
-
-    try {
-      const respuesta = await finalizarClienteRuta(codigoClienteRuta)
-      setMensaje(respuesta.mensaje)
-      setExito(respuesta.exito)
-      if (respuesta.exito) await cargar()
-    } catch (error) {
-      setMensaje(extraerError(error))
-      setExito(false)
-    }
+  const finalizar = (codigoClienteRuta: number) => {
+    confirmarAccion('¿Finalizar esta asignación? El cliente dejará de visitarse en esta ruta, pero se conserva el historial.', async () => {
+      try {
+        const respuesta = await finalizarClienteRuta(codigoClienteRuta)
+        setMensaje(respuesta.mensaje)
+        setExito(respuesta.exito)
+        if (respuesta.exito) await cargar()
+      } catch (error) {
+        setMensaje(extraerError(error))
+        setExito(false)
+      }
+    })
   }
 
   useEffect(() => {
@@ -186,6 +189,7 @@ export default function ClienteRutaPage() {
             </table>
           </div>
         </div>
+        <ConfirmModal abierto={confirmAbierto} mensaje={confirmMensaje} onConfirmar={ejecutarConfirmar} onCancelar={cancelarConfirmar} />
       </div>
     </div>
   )
