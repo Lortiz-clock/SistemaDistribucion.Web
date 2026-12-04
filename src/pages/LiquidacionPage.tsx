@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { crearLiquidacion, despachosPendientesLiquidacion, detalleDespachoLiquidacion } from '../services/operacionesPedidoService'
 import type { DespachoPendienteLiquidacion, LiquidacionDespachoDetalle } from '../interfaces/OperacionesPedido'
@@ -66,13 +66,13 @@ export default function LiquidacionPage() {
     setEfectivo(prev => ({ ...prev, [k]: v }))
     if (v === 0) setDenomEdit(p => ({ ...p, [k]: false }))
   }
-  const addDeposito = () => { const banco = depBanco.trim(); const numeroBoleta = depBoleta.trim(); const monto = Number(depMonto || 0); if (!banco || !numeroBoleta || monto <= 0) { setMsg('Completa banco, número de boleta y monto.'); return } setDepositos(d => [...d, { banco, numeroBoleta, monto }]); setDepBanco(''); setDepBoleta(''); setDepMonto(0); setMsg('') }
-  const addGasto = () => { const desc = gastoDesc.trim(); const monto = Number(gastoMonto || 0); if (!desc || monto <= 0) { setMsg('Ingresa descripción y monto de gasto válido.'); return } setGastos(g => [...g, { descripcion: desc, monto }]); setGastoDesc(''); setGastoMonto(0); setMsg('') }
+  const addDeposito = () => { const banco = depBanco.trim(); const numeroBoleta = depBoleta.trim(); const monto = Number(depMonto || 0); if (!banco || !numeroBoleta || monto <= 0) { setMsg('Completa banco, nÃºmero de boleta y monto.'); return } setDepositos(d => [...d, { banco, numeroBoleta, monto }]); setDepBanco(''); setDepBoleta(''); setDepMonto(0); setMsg('') }
+  const addGasto = () => { const desc = gastoDesc.trim(); const monto = Number(gastoMonto || 0); if (!desc || monto <= 0) { setMsg('Ingresa descripciÃ³n y monto de gasto vÃ¡lido.'); return } setGastos(g => [...g, { descripcion: desc, monto }]); setGastoDesc(''); setGastoMonto(0); setMsg('') }
 
   const liquidar = async () => {
     if (!detalle) return
     if (pedidosLiquidables.length === 0) { setMsg('No hay pedidos entregados/rechazados pendientes de liquidar en este despacho.'); return }
-    if (Math.abs(diferencia) > 0.01) { setMsg(`El cuadre no coincide. Diferencia: ${q(diferencia)}. Ajusta efectivo, depósitos o gastos.`); return }
+    if (Math.abs(diferencia) > 0.01) { setMsg(`El cuadre no coincide. Diferencia: ${q(diferencia)}. Ajusta efectivo, depÃ³sitos o gastos.`); return }
     setCargando(true); setMsg('')
     try {
       const r = await crearLiquidacion({
@@ -113,7 +113,7 @@ export default function LiquidacionPage() {
           </label>
         })}
       </div>
-      {!!editando.length && <div className="table-responsive mt-2"><table className="table table-sm align-middle mb-0"><thead><tr><th>Denominación</th><th style={{ width: 110 }}>Cantidad</th><th className="text-end">Subtotal</th><th></th></tr></thead><tbody>
+      {!!editando.length && <div className="table-responsive mt-2"><table className="table table-sm align-middle mb-0"><thead><tr><th>DenominaciÃ³n</th><th style={{ width: 110 }}>Cantidad</th><th className="text-end">Subtotal</th><th></th></tr></thead><tbody>
         {editando.map(d => { const k = denomKey(d.tipo, d.denominacion); const cant = Number(efectivo[k] || 0); return <tr key={k}><td>{d.label}</td><td><input className="form-control form-control-sm" type="number" min={0} value={cant === 0 ? '' : cant} placeholder="0" onChange={e => setCant(d.tipo, d.denominacion, e.target.value === '' ? 0 : Number(e.target.value))} /></td><td className="text-end">{q(d.denominacion * cant)}</td><td className="text-end"><button className="btn btn-sm btn-outline-secondary" onClick={() => setDenomEdit(p => ({ ...p, [k]: false }))}>Cerrar</button></td></tr> })}
       </tbody></table></div>}
     </div>
@@ -121,7 +121,7 @@ export default function LiquidacionPage() {
 
   return <div className="container-fluid">
     <div className="d-flex justify-content-between align-items-center mb-2">
-      <h3 className="mb-0">Liquidación / Cuadre de entregas</h3>
+      <h3 className="mb-0">LiquidaciÃ³n / Cuadre de entregas</h3>
       <button className="btn btn-outline-primary btn-sm" onClick={() => nav('/dashboard/liquidacion/historial')}>Liquidaciones</button>
     </div>
     {msg && <div className="alert alert-info py-2">{msg}</div>}
@@ -136,7 +136,7 @@ export default function LiquidacionPage() {
           </select>
           <div className="list-group list-group-flush small mb-2" style={{ maxHeight: detalle ? 170 : '50vh', overflowY: 'auto' }}>
             {despachos.map(d => <button type="button" key={d.codigoDespacho} className={`list-group-item list-group-item-action ${codigoDespacho===d.codigoDespacho?'active':''}`} onClick={() => void cargarDetalle(d.codigoDespacho)}>
-              <div className="fw-semibold">Nota #{d.codigoDespacho} · {d.nombreRepartidor}</div>
+              <div className="fw-semibold">Nota #{d.codigoDespacho} Â· {d.nombreRepartidor}</div>
               <div>Total nota: {q(d.totalNotaCarga)} | Entregado: {q(d.totalEntregado)}</div>
             </button>)}
             {!despachos.length && !cargando && <div className="text-muted">No hay notas de carga pendientes.</div>}
@@ -170,7 +170,7 @@ export default function LiquidacionPage() {
               <td data-label="Pedido">{n.codigoPedido}</td>
               <td data-label="Cliente">{n.nombreCliente}</td>
               <td data-label="Producto">{n.nombreProducto || `Producto ${n.codigoPedidoDetalle}`}</td>
-              <td data-label="Movimiento">{n.tipoMovimiento === 'DEVOLUCION' ? 'Devolución' : 'Rechazo'}</td>
+              <td data-label="Movimiento">{n.tipoMovimiento === 'DEVOLUCION' ? 'Devolución' : ((n.motivo || '').toLowerCase().includes('parcial') ? 'Devolución parcial' : 'Rechazo')}</td>
               <td data-label="Cantidad">{cantTxt}</td>
               <td data-label="Monto" className="text-end">{q(n.totalNovedad)}</td>
               <td data-label="Motivo">{n.motivo || '-'}</td>
@@ -185,16 +185,16 @@ export default function LiquidacionPage() {
           <div className="d-flex flex-wrap gap-2 mb-2">
             <SeccionBtn k="billetes" label="Billetes" total={BILLETES.reduce((a,d)=>a+d.denominacion*Number(efectivo[`${d.tipo}-${d.denominacion}`]||0),0)} />
             <SeccionBtn k="monedas" label="Monedas" total={MONEDAS.reduce((a,d)=>a+d.denominacion*Number(efectivo[`${d.tipo}-${d.denominacion}`]||0),0)} />
-            <SeccionBtn k="depositos" label="Depósitos" total={totalDepositos} />
+            <SeccionBtn k="depositos" label="DepÃ³sitos" total={totalDepositos} />
             <SeccionBtn k="gastos" label="Gastos" total={totalGastos} />
           </div>
-          <div className="small text-muted mb-2">Los datos se guardan en caché por nota de carga hasta liquidar.</div>
+          <div className="small text-muted mb-2">Los datos se guardan en cachÃ© por nota de carga hasta liquidar.</div>
 
-          {secciones.billetes && <div className="border rounded p-2 mb-2"><div className="fw-semibold small">Billetes - selecciona denominación</div><SelectorDenoms items={BILLETES} /></div>}
-          {secciones.monedas && <div className="border rounded p-2 mb-2"><div className="fw-semibold small">Monedas - selecciona denominación</div><SelectorDenoms items={MONEDAS} /></div>}
+          {secciones.billetes && <div className="border rounded p-2 mb-2"><div className="fw-semibold small">Billetes - selecciona denominaciÃ³n</div><SelectorDenoms items={BILLETES} /></div>}
+          {secciones.monedas && <div className="border rounded p-2 mb-2"><div className="fw-semibold small">Monedas - selecciona denominaciÃ³n</div><SelectorDenoms items={MONEDAS} /></div>}
 
           {secciones.depositos && <div className="border rounded p-2 mb-2">
-            <div className="fw-semibold small mb-2">Boleta de depósito</div>
+            <div className="fw-semibold small mb-2">Boleta de depÃ³sito</div>
             <div className="row g-2 align-items-end mb-2">
               <div className="col-md-4"><label className="form-label small mb-1">Banco</label><input className="form-control form-control-sm" value={depBanco} onChange={e=>setDepBanco(e.target.value)} /></div>
               <div className="col-md-4"><label className="form-label small mb-1">No. boleta</label><input className="form-control form-control-sm" value={depBoleta} onChange={e=>setDepBoleta(e.target.value)} /></div>
@@ -207,7 +207,7 @@ export default function LiquidacionPage() {
           {secciones.gastos && <div className="mt-2">
             <div className="fw-semibold small mb-1">Otros gastos</div>
             <div className="row g-2 align-items-end mb-2">
-              <div className="col-md-7"><input className="form-control form-control-sm" placeholder="Descripción (marbete, pinchazo...)" value={gastoDesc} onChange={e=>setGastoDesc(e.target.value)} /></div>
+              <div className="col-md-7"><input className="form-control form-control-sm" placeholder="DescripciÃ³n (marbete, pinchazo...)" value={gastoDesc} onChange={e=>setGastoDesc(e.target.value)} /></div>
               <div className="col-md-3"><input className="form-control form-control-sm" type="number" placeholder="Monto" value={gastoMonto||''} onChange={e=>setGastoMonto(Number(e.target.value))} /></div>
               <div className="col-md-2"><button className="btn btn-sm btn-outline-primary w-100" onClick={addGasto} disabled={!detalle}>Agregar</button></div>
             </div>
@@ -224,14 +224,14 @@ export default function LiquidacionPage() {
             <div className="col-6 col-md-3"><div className="text-muted">Gastos</div><strong>{q(totalGastos)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">A liquidar</div><strong className="fs-6">{q(totalLiquidar)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">Efectivo</div><strong>{q(totalEfectivo)}</strong></div>
-            <div className="col-6 col-md-3"><div className="text-muted">Depósitos</div><strong>{q(totalDepositos)}</strong></div>
+            <div className="col-6 col-md-3"><div className="text-muted">DepÃ³sitos</div><strong>{q(totalDepositos)}</strong></div>
             <div className="col-6 col-md-3"><div className="text-muted">Recibido</div><strong>{q(totalRecibido)}</strong></div>
           </div>
           <div className={`mt-2 fw-semibold ${Math.abs(diferencia) < 0.01 ? 'text-success' : 'text-danger'}`}>Diferencia: {q(diferencia)} {Math.abs(diferencia) < 0.01 ? '(cuadrado)' : '(debe ser Q 0.00)'}</div>
           <div className="mt-3"><button className="btn btn-primary" onClick={()=>void liquidar()} disabled={cargando || !detalle || pedidosLiquidables.length===0}>{cargando?'Procesando...':'Liquidar nota de carga'}</button></div>
         </div></div>
 
-        {res && <div className="alert alert-success">Liquidación #{res.codigoLiquidacion} creada. Venta: {q(res.totalVenta)} | Rechazado: {q(res.totalRechazado)} | Gastos: {q(res.totalGastos)} | <strong>Total liquidado: {q(res.totalLiquidado)}</strong></div>}
+        {res && <div className="alert alert-success">LiquidaciÃ³n #{res.codigoLiquidacion} creada. Venta: {q(res.totalVenta)} | Rechazado: {q(res.totalRechazado)} | Gastos: {q(res.totalGastos)} | <strong>Total liquidado: {q(res.totalLiquidado)}</strong></div>}
       </div>
     </div>
   </div>

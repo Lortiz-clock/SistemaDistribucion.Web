@@ -12,7 +12,7 @@ export default function LiquidacionHistorialPage() {
   const [msg, setMsg] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  const cargar = async () => { setCargando(true); setMsg(''); try { const r = await historialLiquidaciones(); if (r.exito && r.datos) setItems(r.datos); else setMsg(r.mensaje || 'No se pudo cargar historial.') } catch (e: any) { setMsg(e?.response?.data?.mensaje || e?.message || 'Error al cargar historial.') } finally { setCargando(false) } }
+  const cargar = async () => { setCargando(true); setMsg(''); try { const r = await historialLiquidaciones(); if (r.exito && r.datos) setItems(r.datos); else { setItems([]); setMsg(r.mensaje || 'No se pudo cargar historial.') } } catch (e: any) { setMsg(e?.response?.data?.mensaje || e?.message || 'Error al cargar historial.') } finally { setCargando(false) } }
   useEffect(() => { void cargar() }, [])
 
   const verDetalle = async (id: number) => { setCargando(true); setMsg(''); try { const r = await obtenerLiquidacionDetalle(id); if (r.exito && r.datos) setDetalle(r.datos); else setMsg(r.mensaje || 'No se pudo cargar detalle.') } catch (e: any) { setMsg(e?.response?.data?.mensaje || e?.message || 'Error al cargar detalle.') } finally { setCargando(false) } }
