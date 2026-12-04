@@ -1,14 +1,14 @@
-/* InventarioPage.css */
-
-.inventario-page {
+﻿.inventario-page {
   min-height: 100vh;
-  background-color: #f5f7fb;
-  padding: 35px 20px;
+  background: transparent;
+  padding: 20px 10px;
+  width: 100%;
 }
 
 .inventario-container {
-  max-width: 1300px;
-  margin: 0 auto;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
 }
 
 .inventario-header {
@@ -19,20 +19,20 @@
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .inventario-subtitle {
   margin-top: 6px;
   margin-bottom: 0;
   font-size: 15px;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 .inventario-card {
-  background-color: #ffffff;
+  background-color: var(--t-card, #1f2a40);
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--t-borde, #334155);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   padding: 25px;
 }
@@ -43,20 +43,20 @@
   align-items: center;
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--t-borde, #334155);
 }
 
 .inventario-card-title {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .inventario-total {
   font-size: 14px;
-  color: #6b7280;
-  background-color: #f3f4f6;
+  color: #bfdbfe;
+  background-color: rgba(74, 132, 199, 0.14);
   padding: 5px 12px;
   border-radius: 20px;
 }
@@ -85,53 +85,25 @@
   vertical-align: middle;
   padding: 12px 14px;
   font-size: 14px;
+  color: #f3f4f6;
 }
 
-/* Anchos y alineación opcionales para las columnas de inventario */
-.col-producto {
-  min-width: 180px;
-}
-
-.col-bodega {
-  min-width: 140px;
-}
-
-.col-stock {
-  min-width: 100px;
-  text-align: center;
-}
-
-.col-vencimiento {
-  min-width: 140px;
-}
-
-.col-acciones {
-  min-width: 140px;
-  text-align: center;
-}
+.col-producto { min-width: 180px; }
+.col-bodega { min-width: 140px; }
+.col-stock { min-width: 100px; text-align: center; }
+.col-vencimiento { min-width: 140px; }
+.col-acciones { min-width: 140px; text-align: center; }
 
 .sin-registros {
   text-align: center;
   padding: 25px !important;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 @media (max-width: 768px) {
-  .inventario-page {
-    padding: 20px 10px;
-  }
-
-  .inventario-title {
-    font-size: 24px;
-  }
-
-  .inventario-card {
-    padding: 18px;
-  }
-
-  .inventario-card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
+  .inventario-page { padding: 20px 10px; }
+  .inventario-title { font-size: 24px; }
+  .inventario-card { padding: 18px; }
+  .inventario-card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
+

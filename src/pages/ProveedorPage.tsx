@@ -43,7 +43,7 @@ export default function ProveedorPage() {
 
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setProveedores(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
       } else {
         setProveedores([])
         setMensaje(respuesta.mensaje)

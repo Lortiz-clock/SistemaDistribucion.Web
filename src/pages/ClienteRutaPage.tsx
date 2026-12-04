@@ -50,7 +50,7 @@ export default function ClienteRutaPage() {
       } else {
         setAsignaciones([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
       setExito(respuesta.exito)
     } catch {
       setAsignaciones([])

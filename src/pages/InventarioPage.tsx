@@ -64,7 +64,7 @@ export default function InventarioPage() {
       } else {
         setInventario([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setInventario([])
       setMensaje('No fue posible comunicarse con la API.')

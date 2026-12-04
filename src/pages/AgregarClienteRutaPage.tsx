@@ -30,6 +30,7 @@ export default function AgregarClienteRutaPage() {
 
   const [rutas, setRutas] = useState<RutaConsulta[]>([])
   const [clientes, setClientes] = useState<ClienteDisponible[]>([])
+  const [busquedaCliente, setBusquedaCliente] = useState('')
   const [asignacion, setAsignacion] = useState<ClienteRutaAgregar>({
     codigoCliente: 0,
     codigoRuta: 0,
@@ -121,6 +122,7 @@ export default function AgregarClienteRutaPage() {
 
                 <div className="col-md-6 mb-3">
                   <label className="form-label">Cliente</label>
+                  <input className="form-control mb-2" placeholder="Buscar cliente..." value={busquedaCliente} onChange={e => setBusquedaCliente(e.target.value)} />
                   <select
                     className="form-select"
                     value={asignacion.codigoCliente}
@@ -128,7 +130,7 @@ export default function AgregarClienteRutaPage() {
                     required
                   >
                     <option value={0}>Seleccione un cliente</option>
-                    {clientes.map((c) => (
+                    {clientes.filter(c => !busquedaCliente.trim() || c.nombre.toLowerCase().includes(busquedaCliente.trim().toLowerCase()) || (c.direccion || '').toLowerCase().includes(busquedaCliente.trim().toLowerCase())).map((c) => (
                       <option key={c.codigoCliente} value={c.codigoCliente}>
                         {c.nombre}
                       </option>

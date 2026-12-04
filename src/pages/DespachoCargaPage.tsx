@@ -10,6 +10,7 @@ import type { RepartidorConsulta } from '../interfaces/RepartidorConsulta'
 import { useConfirm } from '../hooks/useConfirm'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { formatoFecha, formatoQuetzales } from '../utils/formato'
+import { formatCantidad } from '../utils/cantidad'
 
 export default function DespachoCargaPage() {
   const [items, setItems] = useState<PedidoOperacion[]>([])
@@ -82,8 +83,16 @@ export default function DespachoCargaPage() {
     } finally { setOcupado(false) }
   }
 
-  const formatoHora = (valor: string) =>
-    new Date(valor).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })
+const formatoHora = (valor: string) =>
+  new Date(valor).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })
+
+const nombreCorto = (nombre?: string | null) => {
+  const partes = (nombre || '').trim().split(/\s+/).filter(Boolean)
+  if (!partes.length) return '-'
+  if (partes.length === 1) return partes[0]
+  if (partes.length === 2) return `${partes[0]} ${partes[1]}`
+  return `${partes[0]} ${partes[2]}`
+}
 
   const toggleImpresion = (id: number) => setSeleccionadosImpresion(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id])
 
@@ -143,14 +152,16 @@ export default function DespachoCargaPage() {
 
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(10)
-        const vendedor = (h.nombreVendedor?.trim().split(/\s+/)[0]) || '-'
+        const itemLista = lista.find(x => x.codigoPedido === h.codigoPedido)
+        const vendedor = nombreCorto(h.nombreVendedor || itemLista?.nombreVendedor)
+        const codigoVendedor = h.codigoEmpleado || itemLista?.codigoEmpleado || ''
         doc.text(`Fecha: ${formatoFecha(h.fechaPedido)}`, 1.2, y + 0.5)
         doc.text(`Cliente: ${h.nombreCliente || '-'}`, 1.2, y + 1.0)
         doc.text(`Dirección: ${h.direccion || '-'}`, 1.2, y + 1.5)
         doc.text(`NIT: ${h.nit || '-'}`, 1.2, y + 2.0)
         doc.text(`Pedido: ${h.codigoPedido}`, 20.39, y + 0.5, { align: 'right' })
         doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 20.39, y + 1.0, { align: 'right' })
-        doc.text(`Vendedor: ${vendedor}`, 20.39, y + 1.5, { align: 'right' })
+        doc.text(`Vendedor: ${codigoVendedor} ${vendedor}`.trim(), 20.39, y + 1.5, { align: 'right' })
         y += 2.6
 
         autoTable(doc, {
@@ -334,14 +345,14 @@ export default function DespachoCargaPage() {
               </span> : <span className="ms-2 badge text-bg-warning">SIN ASIGNAR</span>}
             </div>
             <div className="d-flex gap-2 flex-wrap">
-              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-dark" disabled={ocupado} onClick=
+              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-dark" style={{ minWidth: 130 }} disabled={ocupado} onClick=
               {() => void imprimirHojaRuta(g, false)}>Hoja ruta carta</button>}
-              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-dark" disabled={ocupado} onClick=
+              {g.key !== 'sin' && <button className="btn btn-sm btn-outline-dark" style={{ minWidth: 130 }} disabled={ocupado} onClick=
               {() => void imprimirHojaRuta(g, true)}>Hoja ruta ticket</button>}
-              <button className="btn btn-sm btn-outline-primary" disabled={generandoPdf} onClick={() => void imprimirPedidos(g.pedidos.map(p => p.codigoPedido))}>Imprimir pedidos</button>
-              <button className="btn btn-sm btn-outline-secondary" disabled={!g.pedidos.length} onClick={() => imprimirNotaCarga(g.pedidos.map(p => p.codigoPedido))}>Nota de carga</button>
+              <button className="btn btn-sm btn-outline-primary" style={{ minWidth: 130 }} disabled={generandoPdf} onClick={() => void imprimirPedidos(g.pedidos.map(p => p.codigoPedido))}>Imprimir pedidos</button>
+              <button className="btn btn-sm btn-outline-secondary" style={{ minWidth: 130 }} disabled={!g.pedidos.length} onClick={() => imprimirNotaCarga(g.pedidos.map(p => p.codigoPedido))}>Nota de carga</button>
               {g.codigoDespacho && g.estadoDespacho === 'PLANIFICADO' && (
-                <button className="btn btn-sm btn-success" disabled={ocupado} onClick={() => 
+                <button className="btn btn-sm btn-success" style={{ minWidth: 130 }} disabled={ocupado} onClick={() => 
                   void confirmarCarga(g.codigoDespacho!)}>Confirmar carga</button>
               )}
             </div>
@@ -385,7 +396,7 @@ export default function DespachoCargaPage() {
                         <div style={{ position: 'relative', zIndex: 0, padding: '.5rem' }}>
                         {cargandoDetalle === p.codigoPedido ? <div className="text-muted">Cargando...</div> : (
                           <table className="table table-sm mb-0"><thead><tr><th>Producto</th><th className="text-end">Cantidad</th><th className="text-end">Precio</th><th>Faltante</th></tr></thead><tbody>
-                            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td data-label="Cantidad" className="text-end">{d.cantidad}</td><td data-label="Precio" className="text-end">{Number(d.precioVenta).toFixed(2)}</td><td data-label="Faltante">{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : 'OK'}</td></tr>)}
+                            {(detalles[p.codigoPedido] || []).map(d => <tr key={d.codigoPedidoDetalle}><td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td><td data-label="Cantidad" className="text-end">{formatCantidad(d.cantidad, d.unidadesCaja)}</td><td data-label="Precio" className="text-end">{Number(d.precioVenta).toFixed(2)}</td><td data-label="Faltante">{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : 'OK'}</td></tr>)}
                             {!detalles[p.codigoPedido]?.length && <tr><td colSpan={4} className="text-muted">Sin detalle</td></tr>}
                           </tbody></table>
                         )}

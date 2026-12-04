@@ -48,7 +48,7 @@ export default function EmpleadoPage() {
       } else {
         setEmpleados([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setEmpleados([])
       setMensaje('No fue posible comunicarse con la API.')

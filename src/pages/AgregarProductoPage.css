@@ -1,11 +1,11 @@
-.agregar-producto-page {
+﻿.agregar-producto-page {
   min-height: 100vh;
-  background-color: #f5f7fb;
-  padding: 35px 20px;
+  background: transparent;
+  padding: 20px 10px;
 }
 
 .agregar-producto-container {
-  max-width: 1100px;
+  max-width: 100%; width: 100%;
   margin: 0 auto;
 }
 
@@ -17,20 +17,20 @@
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .agregar-producto-subtitle {
   margin-top: 6px;
   margin-bottom: 0;
   font-size: 15px;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 .agregar-producto-card {
-  background-color: #ffffff;
+  background-color: var(--t-card, #1f2a40);
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--t-borde, #334155);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   padding: 25px;
 }
@@ -38,19 +38,19 @@
 .agregar-producto-card-header {
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--t-borde, #334155);
 }
 
 .agregar-producto-card-header h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .agregar-producto-card .form-label {
   font-weight: 600;
-  color: #374151;
+  color: #f3f4f6;
   font-size: 14px;
 }
 
@@ -80,7 +80,7 @@
   display: flex;
   justify-content: flex-end;
   padding-top: 15px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--t-borde, #334155);
   margin-top: 10px;
 }
 
@@ -113,3 +113,4 @@
     width: 100%;
   }
 }
+

@@ -1,37 +1,37 @@
-/* ============================================================
-   TEMA COMPARTIDO v2 (estilo del login, más claro)
-   Fondo aclarado y tarjetas más oscuras que el fondo, igual que en el login.
+﻿/* ============================================================
+   TEMA COMPARTIDO v2 (estilo del login, mÃ¡s claro)
+   Fondo aclarado y tarjetas mÃ¡s oscuras que el fondo, igual que en el login.
    Para ajustar el tono edita solo estas variables.
    ============================================================ */
 .layout-wrapper {
   /* Valores del login */
-  --acento: #3b82f6;
-  --acento-2: #1d4ed8;
+  --acento: #4a84c7;
+  --acento-2: #356aa8;
   --texto: #e5e7eb;
   --texto-suave: #94a3b8;
 
   /* Fondo aclarado (antes #1e293b -> #0f172a) */
-  --t-bg-1: #2a3b5c;
-  --t-bg-2: #182238;
+  --t-bg-1: #24324d;
+  --t-bg-2: #141d2f;
 
-  --t-sidebar: #152038;
-  --t-card: #172339;
-  --t-input: #111b2e;
-  --t-fila: #1d2c47;
-  --t-fila-hover: #243656;
-  --t-borde: rgba(96, 165, 250, 0.22);
+  --t-sidebar: #121b2e;
+  --t-card: #162033;
+  --t-input: #101a2a;
+  --t-fila: #1a2740;
+  --t-fila-hover: #21314d;
+  --t-borde: rgba(96, 165, 250, 0.16);
   --t-texto: var(--texto);
   --t-suave: var(--texto-suave);
-  --t-hover: rgba(96, 165, 250, 0.14);
+  --t-hover: rgba(96, 165, 250, 0.10);
 
   background:
-    radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.14), transparent 50%),
+    radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.08), transparent 50%),
     linear-gradient(135deg, var(--t-bg-1) 0%, var(--t-bg-2) 100%);
   background-attachment: fixed;
   color: var(--t-texto);
 }
 
-/* ---------- Barras de scroll oscuras (adiós a la barra blanca) ---------- */
+/* ---------- Barras de scroll oscuras (adiÃ³s a la barra blanca) ---------- */
 .layout-content * {
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
@@ -59,7 +59,7 @@
 .layout-sidebar {
   background: var(--t-sidebar);
   border-right: 1px solid var(--t-borde);
-  box-shadow: 4px 0 24px rgba(59, 130, 246, 0.1);
+  box-shadow: 4px 0 24px rgba(74, 132, 199, 0.08);
 }
 
 .layout-sidebar-title {
@@ -78,7 +78,7 @@
   stroke-width: 1.75;
 }
 
-/* ---------- Página: sin padding doble y a todo el ancho ---------- */
+/* ---------- PÃ¡gina: sin padding doble y a todo el ancho ---------- */
 .layout-content [class*="-page"] {
   padding: 0;
   min-height: 0;
@@ -90,7 +90,7 @@
   max-width: none;
 }
 
-/* ---------- Títulos ---------- */
+/* ---------- TÃ­tulos ---------- */
 .layout-content [class*="-title"] {
   font-size: 1.6rem;
   font-weight: 600;
@@ -149,12 +149,12 @@
 }
 
 .layout-content [class*="-total"] {
-  background: rgba(96, 165, 250, 0.18);
+  background: rgba(96, 165, 250, 0.12);
   color: #bfdbfe;
 }
 
 /* ============================================================
-   TABLAS COMO LISTA (filas tipo tarjeta, sin cuadrícula de Excel)
+   TABLAS COMO LISTA (filas tipo tarjeta, sin cuadrÃ­cula de Excel)
    ============================================================ */
 .layout-content .table {
   --bs-table-bg: transparent;
@@ -169,7 +169,7 @@
   margin-bottom: 0;
 }
 
-/* Encabezado: sin relleno ni bordes, solo texto pequeño */
+/* Encabezado: sin relleno ni bordes, solo texto pequeÃ±o */
 .layout-content .table > thead > tr > th {
   background: transparent;
   color: var(--t-suave);
@@ -236,7 +236,7 @@
   border-right-color: color-mix(in srgb, var(--acento) 55%, transparent);
 }
 
-/* Primera columna (nombre) un poco más destacada */
+/* Primera columna (nombre) un poco mÃ¡s destacada */
 .layout-content .table > tbody > tr > td:first-child {
   font-weight: 600;
   color: #ffffff;
@@ -263,8 +263,8 @@
   font-size: 0.85rem;
   font-weight: 700;
   color: #bfdbfe;
-  background: rgba(59, 130, 246, 0.2);
-  border: 1px solid rgba(96, 165, 250, 0.4);
+  background: rgba(74, 132, 199, 0.15);
+  border: 1px solid rgba(96, 165, 250, 0.28);
   flex-shrink: 0;
 }
 
@@ -290,7 +290,7 @@
   background-color: var(--t-input);
   color: #ffffff;
   border-color: var(--acento);
-  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+  box-shadow: 0 0 0 0.2rem rgba(74, 132, 199, 0.18);
 }
 
 .layout-content .form-control:disabled,
@@ -318,9 +318,21 @@
   font-weight: 500;
 }
 
+.layout-content .btn-primary {
+  background-color: var(--acento);
+  border-color: var(--acento);
+  color: #ffffff;
+}
+
+.layout-content .btn-primary:hover,
+.layout-content .btn-primary:focus {
+  background-color: var(--acento-2);
+  border-color: var(--acento-2);
+}
+
 .layout-content .btn-outline-primary {
-  color: #93c5fd;
-  border-color: rgba(147, 197, 253, 0.6);
+  color: #a9c7ea;
+  border-color: rgba(169, 199, 234, 0.55);
 }
 
 .layout-content .btn-outline-primary:hover {
@@ -328,6 +340,10 @@
   border-color: var(--acento);
   color: #ffffff;
 }
+
+.layout-content .bg-primary { background-color: var(--acento) !important; }
+.layout-content .text-primary { color: #a9c7ea !important; }
+.layout-content .border-primary { border-color: rgba(169, 199, 234, 0.45) !important; }
 
 .layout-content .btn-outline-info {
   color: #67e8f9;
@@ -376,7 +392,7 @@
   opacity: 0.45;
 }
 
-/* Botón opcional con el efecto del login: class="btn btn-login-style" */
+/* BotÃ³n opcional con el efecto del login: class="btn btn-login-style" */
 .layout-content .btn-login-style {
   color: #fff;
   border: 2px solid var(--acento);
@@ -418,8 +434,8 @@
 
 /* ---------- Alertas ---------- */
 .layout-content .alert-info {
-  background: rgba(59, 130, 246, 0.15);
-  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(74, 132, 199, 0.12);
+  border-color: rgba(74, 132, 199, 0.28);
   color: #bfdbfe;
 }
 
@@ -441,7 +457,7 @@
   color: #fef08a;
 }
 
-/* ---------- Píldoras de estado ---------- */
+/* ---------- PÃ­ldoras de estado ---------- */
 .layout-content .estado-activo {
   background: rgba(22, 163, 74, 0.22);
   color: #86efac;
@@ -459,11 +475,11 @@
 }
 
 /* ============================================================
-   AJUSTES MÓVILES (teléfonos y tablets)
+   AJUSTES MÃ“VILES (telÃ©fonos y tablets)
    ============================================================ */
 @media (max-width: 991px) {
 
-  /* ── TABLAS: el scroll va DENTRO de la tabla ── */
+  /* â”€â”€ TABLAS: el scroll va DENTRO de la tabla â”€â”€ */
   .layout-content .table {
     display: block;
     overflow-x: auto;
@@ -471,44 +487,44 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* ── FORMULARIOS: todos los campos apilados en una columna ── */
+  /* â”€â”€ FORMULARIOS: todos los campos apilados en una columna â”€â”€ */
   .layout-content .row > [class*="col"] {
     flex: 0 0 100%;
     max-width: 100%;
   }
 
-  /* ── Inputs nunca más anchos que la pantalla ── */
+  /* â”€â”€ Inputs nunca mÃ¡s anchos que la pantalla â”€â”€ */
   .layout-content .form-control,
   .layout-content .form-select {
     max-width: 100%;
   }
 
-  /* ── MODALES: sin límite de ancho raro (los modales de React
-        se renderizan fuera del layout, por eso va global) ── */
+  /* â”€â”€ MODALES: sin lÃ­mite de ancho raro (los modales de React
+        se renderizan fuera del layout, por eso va global) â”€â”€ */
   .modal-dialog {
     max-width: 94vw;
     margin: 10px auto;
   }
 
-  /* ── Cinturón de seguridad: la página nunca scrollea lateral ── */
+  /* â”€â”€ CinturÃ³n de seguridad: la pÃ¡gina nunca scrollea lateral â”€â”€ */
   .layout-content {
     overflow-x: hidden;
   }
 }
 
 /* ============================================================
-   LISTADOS COMPACTOS EN MÓVIL
+   LISTADOS COMPACTOS EN MÃ“VIL
    ============================================================ */
 @media (max-width: 768px) {
 
-  /* ── 1. Botones más compactos en el teléfono ── */
+  /* â”€â”€ 1. Botones mÃ¡s compactos en el telÃ©fono â”€â”€ */
   .layout-content .btn {
     padding: 0.3rem 0.6rem;
     font-size: 0.8rem;
   }
 
-  /* ── 2. PRODUCTOS: ocultar columnas secundarias
-        (la información vive en el modal Detalle) ── */
+  /* â”€â”€ 2. PRODUCTOS: ocultar columnas secundarias
+        (la informaciÃ³n vive en el modal Detalle) â”€â”€ */
   .layout-content .producto-table .col-unidades,
   .layout-content .producto-table .col-marca {
     display: none;
@@ -668,3 +684,8 @@
     white-space: nowrap;
   }
 }
+
+
+
+
+

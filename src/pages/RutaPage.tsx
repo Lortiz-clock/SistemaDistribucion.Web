@@ -39,7 +39,7 @@ export default function RutaPage() {
       } else {
         setRutas([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setRutas([])
       setMensaje('No fue posible comunicarse con la API.')

@@ -27,7 +27,7 @@ function ReporteInventarioPage() {
       ])
       setInversion(resInv.exito ? resInv.datos : null)
       setExistencias(resEx.exito ? (resEx.datos ?? []) : [])
-      setMensaje(resInv.exito && resEx.exito ? 'Reporte consultado correctamente.' : (resInv.mensaje || resEx.mensaje))
+      if (!resInv.exito || !resEx.exito) setMensaje(resInv.mensaje || resEx.mensaje || 'No fue posible consultar el reporte.'); else setMensaje('')
     } catch {
       setInversion(null); setExistencias([]); setMensaje('No fue posible comunicarse con la API.')
     }
@@ -105,3 +105,4 @@ function ReporteInventarioPage() {
 }
 
 export default ReporteInventarioPage
+

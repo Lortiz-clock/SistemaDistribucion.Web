@@ -29,7 +29,7 @@ export default function MotivoNoVisitaPage() {
       } else {
         setMotivos([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setMotivos([])
       setMensaje('No fue posible comunicarse con la API.')

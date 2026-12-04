@@ -1,13 +1,15 @@
-/* ============ CONTENEDOR GENERAL ============ */
+﻿/* ============ CONTENEDOR GENERAL ============ */
 .roles-page {
-  background-color: #f5f7fb;
-  padding: 35px 20px;
+  background: transparent;
+  padding: 20px 10px;
   box-sizing: border-box;
+  width: 100%;
 }
 
 .roles-container {
-  max-width: 1400px;
-  margin: 0 auto;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
 }
 
 /* ============ ENCABEZADO ============ */
@@ -19,21 +21,21 @@
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .roles-subtitle {
   margin-top: 6px;
   margin-bottom: 0;
   font-size: 15px;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 /* ============ TARJETA ============ */
 .roles-card {
-  background-color: #ffffff;
+  background-color: var(--t-card, #1f2a40);
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--t-borde, #334155);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
@@ -47,21 +49,21 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--t-borde, #334155);
 }
 
 .roles-card-title {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .roles-total {
   padding: 6px 12px;
   border-radius: 20px;
-  background-color: #eef4ff;
-  color: #0d6efd;
+  background-color: rgba(74, 132, 199, 0.14);
+  color: #bfdbfe;
   font-size: 13px;
   font-weight: 600;
 }
@@ -80,6 +82,7 @@
 .roles-table {
   margin-bottom: 0;
   vertical-align: middle;
+  width: 100%;
 }
 
 .roles-table thead th {
@@ -94,8 +97,8 @@
 .roles-table tbody td {
   padding: 14px 12px;
   font-size: 14px;
-  color: #374151;
-  border-color: #e5e7eb;
+  color: #f3f4f6;
+  border-color: var(--t-borde, #334155);
 }
 
 .roles-table tbody tr {
@@ -103,7 +106,7 @@
 }
 
 .roles-table tbody tr:hover {
-  background-color: #f3f6fb;
+  background-color: rgba(255,255,255,0.05);
 }
 
 /* Tabla de permisos del formulario */
@@ -118,11 +121,12 @@
 
 .permisos-table tbody td {
   font-size: 14px;
+  color: #f3f4f6;
 }
 
 .fila-no-asignada {
   color: #9ca3af;
-  background-color: #fafbfc;
+  background-color: rgba(255,255,255,0.02);
 }
 
 /* ============ COLUMNAS ============ */
@@ -166,7 +170,7 @@
 .sin-registros {
   padding: 35px;
   text-align: center;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 /* ============ RESPONSIVE ============ */
@@ -194,3 +198,4 @@
     margin-right: 15px;
   }
 }
+

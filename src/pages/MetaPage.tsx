@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { consultaMeta, editarMeta } from '../services/metaService'
 import { consultarEmpleados } from '../services/empleadoServices'
@@ -35,33 +35,27 @@ export default function MetaPage() {
   const cargarMeta = async () => {
     try {
       const respuesta = await consultaMeta()
-
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setMeta(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
       } else {
         setMeta([])
-        setMensaje(respuesta.mensaje)
+        setMensaje(respuesta.mensaje || '')
       }
     } catch (error) {
-  if (isAxiosError(error) && error.response?.data?.mensaje) {
-    setMensaje(error.response.data.mensaje)
-  } else {
-    setMensaje('No fue posible comunicarse con la API.')
-  }
-}
+      if (isAxiosError(error) && error.response?.data?.mensaje) {
+        setMensaje(error.response.data.mensaje)
+      } else {
+        setMensaje('No fue posible comunicarse con la API.')
+      }
+    }
   }
 
   const cargarCatalogos = async () => {
     try {
       const resEmpleados = await consultarEmpleados()
-
       if (resEmpleados.exito && Array.isArray(resEmpleados.datos)) {
-        setEmpleados(
-          new Map(
-            resEmpleados.datos.map((e) => [e.codigoEmpleado, nombreCompleto(e)])
-          )
-        )
+        setEmpleados(new Map(resEmpleados.datos.map((e) => [e.codigoEmpleado, nombreCompleto(e)])))
       }
     } catch {
       // si falla, se muestran los códigos como respaldo
@@ -70,76 +64,55 @@ export default function MetaPage() {
 
   const pedirConfirmacion = (item: MetaConsulta) => setMetaPendiente(item)
 
-const confirmarCambio = async () => {
-  if (!metaPendiente) return
-
-  const item = metaPendiente
-  setMetaPendiente(null)
-
-  try {
-    const respuesta = await editarMeta({
-      codigoMeta: item.codigoMeta,
-      estado: !item.estado,
-    })
-
-    if (respuesta.exito) {
-      await cargarMeta()
-    }
-    setMensaje(respuesta.mensaje)
-  } catch (error) {
-    if (isAxiosError(error) && error.response?.data?.mensaje) {
-      setMensaje(error.response.data.mensaje)
-    } else {
-      setMensaje('No fue posible comunicarse con la API.')
+  const confirmarCambio = async () => {
+    if (!metaPendiente) return
+    const item = metaPendiente
+    setMetaPendiente(null)
+    try {
+      const respuesta = await editarMeta({ codigoMeta: item.codigoMeta, estado: !item.estado })
+      if (respuesta.exito) {
+        await cargarMeta()
+        setMensaje('')
+      } else {
+        setMensaje(respuesta.mensaje || '')
+      }
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.data?.mensaje) {
+        setMensaje(error.response.data.mensaje)
+      } else {
+        setMensaje('No fue posible comunicarse con la API.')
+      }
     }
   }
-}
-  useEffect(() => {
-    cargarMeta()
-    cargarCatalogos()
-  }, [])
+
+  useEffect(() => { cargarMeta(); cargarCatalogos() }, [])
 
   return (
-    <div className="meta-page pagina-lista">
-      <div className="pagina-lista-interna">
-        <div className="mb-3">
-          <h1>Consulta de Metas</h1>
-          <p>Consulta las metas de utilidad semanal de los vendedores.</p>
+    <div className="container-fluid p-3 p-lg-4">
+      <div className="mb-3">
+        <h1 className="mb-1">Consulta de Metas</h1>
+        <p className="text-muted mb-0">Consulta las metas de utilidad semanal de los vendedores.</p>
+      </div>
+
+      <div className="card shadow-sm">
+        <div className="card-header bg-transparent d-flex justify-content-between align-items-center gap-2 flex-wrap">
+          <h2 className="h5 m-0">Metas registradas</h2>
+          <div className="d-flex align-items-center gap-3">
+            <span>Total: {metasFiltradas.length}</span>
+            <Link to="/dashboard/metas/agregar" className="btn btn-primary btn-sm">+ Agregar Meta</Link>
+          </div>
         </div>
 
-        <div className="tarjeta-lista">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 className="h5 m-0">Metas registradas</h2>
-            <div className="d-flex align-items-center gap-3">
-              <span>Total: {meta.length}</span>
-              <Link
-                to="/dashboard/metas/agregar"
-                className="btn btn-primary btn-sm"
-              >
-                + Agregar Meta
-              </Link>
-            </div>
+        <div className="card-body">
+          {mensaje && <div className="alert alert-danger" role="alert">{mensaje}</div>}
+
+          <div className="mb-3">
+            <input type="text" className="form-control" placeholder="Buscar por código de meta o vendedor..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
           </div>
 
-          {mensaje && (
-            <div className="alert alert-info" role="alert">
-              {mensaje}
-            </div>
-          )}
-
-          <div className="mb-3 flex-shrink-0">
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Buscar por código de meta o vendedor..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
-          </div>
-
-          <div className="tabla-scroll">
-            <table className="table table-bordered">
-              <thead>
+          <div className="table-responsive" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+            <table className="table table-bordered align-middle">
+              <thead className="table-dark" style={{ position: 'sticky', top: 0, zIndex: 2 }}>
                 <tr>
                   <th>Código</th>
                   <th>Vendedor</th>
@@ -150,7 +123,6 @@ const confirmarCambio = async () => {
                   <th>Acciones</th>
                 </tr>
               </thead>
-
               <tbody>
                 {metasFiltradas.length > 0 ? (
                   metasFiltradas.map((item) => (
@@ -161,34 +133,17 @@ const confirmarCambio = async () => {
                       <td>{(item.utilidadSemanal / 6).toFixed(2)}</td>
                       <td>{item.vigenteDesde.slice(0, 10)}</td>
                       <td>
-                        <span
-                          className={`badge ${
-                            item.estado ? 'bg-success' : 'bg-secondary'
-                          }`}
-                        >
-                          {item.estado ? 'Activa' : 'Inactiva'}
-                        </span>
+                        <span className={`badge ${item.estado ? 'bg-success' : 'bg-secondary'}`}>{item.estado ? 'Activa' : 'Inactiva'}</span>
                       </td>
                       <td>
-                        <button
-                          className={`btn btn-sm ${
-                            item.estado
-                              ? 'btn-outline-danger'
-                              : 'btn-outline-success'
-                          }`}
-                          onClick={() => pedirConfirmacion(item)}
-                        >
+                        <button className={`btn btn-sm ${item.estado ? 'btn-outline-danger' : 'btn-outline-success'}`} onClick={() => pedirConfirmacion(item)}>
                           {item.estado ? 'Desactivar' : 'Activar'}
                         </button>
                       </td>
                     </tr>
                   ))
                 ) : (
-                  <tr>
-                    <td colSpan={7} className="sin-registros text-center">
-                      No existen metas registradas.
-                    </td>
-                  </tr>
+                  <tr><td colSpan={7} className="sin-registros text-center">No existen metas registradas.</td></tr>
                 )}
               </tbody>
             </table>
@@ -198,13 +153,7 @@ const confirmarCambio = async () => {
       <ConfirmarModal
         visible={metaPendiente !== null}
         titulo={metaPendiente?.estado ? 'Desactivar meta' : 'Activar meta'}
-        mensaje={
-          metaPendiente
-            ? metaPendiente.estado
-              ? `${nombreEmpleado(metaPendiente.codigoEmpleado)} quedará sin meta activa. ¿Continuar?`
-              : `Esto activará la meta ${metaPendiente.codigoMeta} y desactivará la meta actual de ${nombreEmpleado(metaPendiente.codigoEmpleado)}. ¿Continuar?`
-            : ''
-        }
+        mensaje={metaPendiente ? (metaPendiente.estado ? `${nombreEmpleado(metaPendiente.codigoEmpleado)} quedará sin meta activa. ¿Continuar?` : `Esto activará la meta ${metaPendiente.codigoMeta} y desactivará la meta actual de ${nombreEmpleado(metaPendiente.codigoEmpleado)}. ¿Continuar?`) : ''}
         textoAceptar={metaPendiente?.estado ? 'Desactivar' : 'Activar'}
         claseAceptar={metaPendiente?.estado ? 'btn-danger' : 'btn-success'}
         onAceptar={confirmarCambio}

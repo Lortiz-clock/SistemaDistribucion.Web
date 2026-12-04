@@ -187,6 +187,8 @@ export default function PlanificadorRutasPage() {
   const [ruta, setRuta] = useState<ClienteRutaPlan[]>([])
   const [disponibles, setDisponibles] = useState<ClienteDisponible[]>([])
   const [marcados, setMarcados] = useState<number[]>([])
+  const [busquedaRuta, setBusquedaRuta] = useState('')
+  const [busquedaDisponible, setBusquedaDisponible] = useState('')
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState(false)
   const [alerta, setAlerta] = useState<Alerta | null>(null)
@@ -366,12 +368,16 @@ export default function PlanificadorRutasPage() {
   }
 
   const nombreDia = DIAS.find(d => d.v === dia)?.n ?? ''
+  const qRuta = busquedaRuta.trim().toLowerCase()
+  const qDisp = busquedaDisponible.trim().toLowerCase()
+  const rutaFiltrada = ruta.filter(c => !qRuta || c.nombreCliente.toLowerCase().includes(qRuta) || (c.direccion || '').toLowerCase().includes(qRuta))
+  const disponiblesFiltrados = disponibles.filter(c => !qDisp || c.nombre.toLowerCase().includes(qDisp) || (c.direccion || '').toLowerCase().includes(qDisp))
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <h2 className="mb-1">Planificador de rutas</h2>
+      <h5 className="mb-1">Planificador de rutas</h5>
       <p className="text-muted">
-        Arrastra clientes hasta la ruta para asignarlos y ordena el recorrido con la manija.
+        
       </p>
 
       {alerta && (
@@ -405,7 +411,7 @@ export default function PlanificadorRutasPage() {
               <button
                 key={d.v}
                 type="button"
-                className={`btn btn-sm ${dia === d.v ? 'btn-dark' : 'btn-outline-dark'}`}
+                className={`btn btn-sm fw-semibold ${dia === d.v ? 'btn-primary' : 'btn-light border border-primary text-primary'}`}
                 onClick={() => setDia(d.v)}
               >
                 {d.n}
@@ -425,29 +431,32 @@ export default function PlanificadorRutasPage() {
           <div className="row g-4">
             <div className="col-lg-6">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <h5 className="mb-0">
-                  Ruta del {nombreDia} <span className="badge bg-primary">{ruta.length}</span>
-                </h5>
+                <h6 className="mb-0">
+                  Ruta del {nombreDia} <span className="badge bg-primary">{rutaFiltrada.length}/{ruta.length}</span>
+                </h6>
                 {ocupado && <span className="spinner-border spinner-border-sm text-muted" role="status" />}
               </div>
+              <input className="form-control form-control-sm mb-2" placeholder="Buscar en ruta..." value={busquedaRuta} onChange={e => setBusquedaRuta(e.target.value)} />
 
               <ZonaRuta>
                 {ruta.length === 0 ? (
                   <div className="border rounded-3 p-4 text-center text-muted bg-light">
-                    Sin clientes para el {nombreDia.toLowerCase()}. Arrástralos aquí desde la derecha.
+                    Sin clientes para el {nombreDia.toLowerCase()}. Arrǭstralos aqu�� desde la derecha.
                   </div>
+                ) : rutaFiltrada.length === 0 ? (
+                  <div className="border rounded-3 p-4 text-center text-muted bg-light">Sin clientes que coincidan con la búsqueda.</div>
                 ) : (
                   <SortableContext
                     items={ruta.map(c => c.codigoClienteRuta)}
                     strategy={verticalListSortingStrategy}
                   >
-                    <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                    <div style={{ maxHeight: '40vh', overflowY: 'auto' }}>
                       <ul className="list-group">
-                        {ruta.map((c, i) => (
+                        {rutaFiltrada.map((c) => (
                           <FilaCliente
                             key={c.codigoClienteRuta}
                             cliente={c}
-                            posicion={i + 1}
+                            posicion={ruta.findIndex(x => x.codigoClienteRuta === c.codigoClienteRuta) + 1}
                             ocupado={ocupado}
                             onRetirar={retirar}
                           />
@@ -459,15 +468,15 @@ export default function PlanificadorRutasPage() {
               </ZonaRuta>
 
               <small className="text-muted d-block mt-2">
-                Suelta clientes aquí para asignarlos · la manija reordena · se guarda solo.
+                
               </small>
             </div>
 
             <div className="col-lg-6">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <h5 className="mb-0">
-                  Clientes disponibles <span className="badge bg-secondary">{disponibles.length}</span>
-                </h5>
+                <h6 className="mb-0">
+                  Clientes disponibles <span className="badge bg-secondary">{disponiblesFiltrados.length}/{disponibles.length}</span>
+                </h6>
                 <button
                   type="button"
                   className="btn btn-success btn-sm"
@@ -478,15 +487,18 @@ export default function PlanificadorRutasPage() {
                   Asignar ({marcados.length})
                 </button>
               </div>
+              <input className="form-control form-control-sm mb-2" placeholder="Buscar cliente disponible..." value={busquedaDisponible} onChange={e => setBusquedaDisponible(e.target.value)} />
 
               {disponibles.length === 0 ? (
                 <div className="border rounded-3 p-4 text-center text-muted bg-light">
                   Todos los clientes activos ya tienen una visita programada.
                 </div>
+              ) : disponiblesFiltrados.length === 0 ? (
+                <div className="border rounded-3 p-4 text-center text-muted bg-light">Sin clientes que coincidan con la búsqueda.</div>
               ) : (
-                <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                <div style={{ maxHeight: '40vh', overflowY: 'auto' }}>
                   <ul className="list-group">
-                    {disponibles.map(c => (
+                    {disponiblesFiltrados.map(c => (
                       <FilaDisponible
                         key={c.codigoCliente}
                         cliente={c}
@@ -499,7 +511,7 @@ export default function PlanificadorRutasPage() {
               )}
 
               <small className="text-muted d-block mt-2">
-                Arrastra un cliente hacia la ruta · en el celular mantén presionado medio segundo y mueve.
+              
               </small>
             </div>
           </div>

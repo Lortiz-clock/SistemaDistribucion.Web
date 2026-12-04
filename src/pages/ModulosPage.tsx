@@ -18,7 +18,7 @@ function ModulosPage() {
 
       if (respuesta.exito && respuesta.datos) {
         setModulos(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
         setExito(true)
       } else {
         setModulos([])

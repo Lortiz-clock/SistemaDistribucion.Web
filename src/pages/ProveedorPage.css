@@ -1,12 +1,14 @@
-.proveedor-page {
-  background-color: #f5f7fb;
-  padding: 35px 20px;
+﻿.proveedor-page {
+  background: transparent;
+  padding: 20px 10px;
   box-sizing: border-box;
+  width: 100%;
 }
 
 .proveedor-container {
-  max-width: 130  0;
-  margin: 0 auto;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
 }
 
 .proveedor-header {
@@ -17,20 +19,20 @@
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .proveedor-subtitle {
   margin-top: 6px;
   margin-bottom: 0;
   font-size: 15px;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 .proveedor-card {
-  background-color: #ffffff;
+  background-color: var(--t-card, #1f2a40);
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--t-borde, #334155);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   padding: 25px;
 }
@@ -41,20 +43,20 @@
   align-items: center;
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--t-borde, #334155);
 }
 
 .proveedor-card-title {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: #ffffff;
 }
 
 .proveedor-total {
   font-size: 14px;
-  color: #6b7280;
-  background-color: #f3f4f6;
+  color: #bfdbfe;
+  background-color: rgba(74, 132, 199, 0.14);
   padding: 5px 12px;
   border-radius: 20px;
 }
@@ -79,30 +81,19 @@
   vertical-align: middle;
   padding: 12px 14px;
   font-size: 14px;
+  color: #f3f4f6;
 }
 
 .sin-registros {
   text-align: center;
   padding: 25px !important;
-  color: #6b7280;
+  color: #e5e7eb;
 }
 
 @media (max-width: 768px) {
-  .proveedor-page {
-    padding: 20px 10px;
-  }
-
-  .proveedor-title {
-    font-size: 24px;
-  }
-
-  .proveedor-card {
-    padding: 18px;
-  }
-
-  .proveedor-card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
+  .proveedor-page { padding: 20px 10px; }
+  .proveedor-title { font-size: 24px; }
+  .proveedor-card { padding: 18px; }
+  .proveedor-card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
+

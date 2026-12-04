@@ -27,7 +27,7 @@ export default function VendedorPage() {
       } else {
         setVendedores([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setVendedores([])
       setMensaje('No fue posible comunicarse con la API.')

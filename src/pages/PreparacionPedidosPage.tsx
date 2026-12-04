@@ -8,20 +8,27 @@ import { tienePermiso } from '../utils/permisos'
 import { formatoFecha, formatoQuetzales } from '../utils/formato'
 import type { PedidoBuscar } from '../interfaces/PedidoBuscar'
 import type { PedidoOperacion } from '../interfaces/OperacionesPedido'
-import type { PedidoDetalle } from '../interfaces/PedidoConsulta'
 
 const formatoHora = (valor: string) =>
   new Date(valor).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })
 
+const nombreCorto = (nombre?: string | null) => {
+  const partes = (nombre || '').trim().split(/\s+/).filter(Boolean)
+  if (!partes.length) return '-'
+  if (partes.length === 1) return partes[0]
+  if (partes.length === 2) return `${partes[0]} ${partes[1]}`
+  return `${partes[0]} ${partes[2]}`
+}
+
 export default function PreparacionPedidosPage() {
   const [items, setItems] = useState<PedidoOperacion[]>([])
-  const [detalles, setDetalles] = useState<Record<number, PedidoDetalle[]>>({})
-  const [abierto, setAbierto] = useState<number | null>(null)
-  const [cargandoDetalle, setCargandoDetalle] = useState<number | null>(null)
+  const [, setDetalles] = useState<Record<number, import('../interfaces/PedidoConsulta').PedidoDetalle[]>>({})
   const [msg, setMsg] = useState('')
   const [generandoPdf, setGenerandoPdf] = useState(false)
   const [pedidoParaEditar, setPedidoParaEditar] = useState<PedidoBuscar | null>(null)
   const [editarAbierto, setEditarAbierto] = useState(false)
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null)
+  const [pdfPreviewTitulo, setPdfPreviewTitulo] = useState('')
   const puedeEditar = tienePermiso('/dashboard/preparacion', 'permiteEditar')
 
   const cargar = useCallback(async () => {
@@ -32,26 +39,22 @@ export default function PreparacionPedidosPage() {
 
   useEffect(() => { void cargar() }, [cargar])
 
-  const verDetalle = async (codigoPedido: number) => {
-    if (abierto === codigoPedido) { setAbierto(null); return }
-    setAbierto(codigoPedido)
-    if (detalles[codigoPedido]) return
-    setCargandoDetalle(codigoPedido)
-    try {
-      const r = await buscarPedido(codigoPedido)
-      if (r.exito && r.datos) setDetalles(prev => ({ ...prev, [codigoPedido]: r.datos!.detalle }))
-      else setMsg(r.mensaje || 'Error al cargar detalle')
-    } finally { setCargandoDetalle(null) }
+  useEffect(() => () => { if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl) }, [pdfPreviewUrl])
+
+  const abrirPreviewPdf = (doc: jsPDF, titulo: string) => {
+    if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl)
+    setPdfPreviewUrl(doc.output('bloburl').toString())
+    setPdfPreviewTitulo(titulo)
   }
 
   const confirmar = async (id: number) => {
     const r = await confirmarPreparado(id)
     setMsg(r.mensaje || '')
-    if (r.exito) { setDetalles(prev => { const n = { ...prev }; delete n[id]; return n }); setAbierto(null) }
+    if (r.exito) { setDetalles(prev => { const n = { ...prev }; delete n[id]; return n }) }
     await cargar()
   }
 
-  const imprimirPedidos = async (codigos?: number[]) => {
+  const construirPdfPedidos = async (codigos?: number[]) => {
     const lista = codigos?.length ? items.filter(p => codigos.includes(p.codigoPedido)) : items
     if (!lista.length) { setMsg('No hay pedidos para imprimir.'); return }
     setGenerandoPdf(true)
@@ -125,6 +128,7 @@ export default function PreparacionPedidosPage() {
         doc.text(`NIT: ${h.nit || '-'}`, 1.5, y + 2.4)
         doc.text(`Pedido número: ${h.codigoPedido}`, 20, y + 0.6, { align: 'right' })
         doc.text(`Hora: ${formatoHora(h.fechaPedido)}`, 20, y + 1.2, { align: 'right' })
+        doc.text(`Vendedor: ${h.codigoEmpleado || ''} ${nombreCorto(h.nombreVendedor)}`.trim(), 20, y + 1.8, { align: 'right' })
         y += 3.2
 
         autoTable(doc, {
@@ -149,15 +153,19 @@ export default function PreparacionPedidosPage() {
         })
         y = (docConTabla.lastAutoTable?.finalY ?? y) + 0.5
       })
-      window.open(doc.output('bloburl').toString(), '_blank')
+      return { doc, titulo: codigos?.length === 1 ? `Pedido #${codigos[0]}` : 'Preparacion de pedidos' }
     } catch {
       setMsg('No se pudo generar el PDF.')
+      return null
     } finally {
       setGenerandoPdf(false)
     }
   }
 
-  const imprimirPendientes = () => void imprimirPedidos()
+  const previsualizarPdf = async (codigos?: number[]) => {
+    const res = await construirPdfPedidos(codigos)
+    if (res) abrirPreviewPdf(res.doc, res.titulo)
+  }
 
   const abrirEdicion = async (codigoPedido: number) => {
     const r = await buscarPedido(codigoPedido)
@@ -173,7 +181,6 @@ export default function PreparacionPedidosPage() {
   const trasEditar = async () => {
     const codigo = pedidoParaEditar?.encabezado.codigoPedido
     cerrarEdicion()
-    setAbierto(null)
     if (codigo) setDetalles(prev => { const n = { ...prev }; delete n[codigo]; return n })
     await cargar()
   }
@@ -181,9 +188,9 @@ export default function PreparacionPedidosPage() {
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-between align-items-center mb-2">
-        <h3 className="mb-0">Preparación de pedidos</h3>
-        <button className="btn btn-outline-primary btn-sm" onClick={() => void imprimirPendientes()} disabled={generandoPdf || !items.length}>
-          {generandoPdf ? 'Generando...' : 'Imprimir preparación/envíos'}
+        <h3 className="mb-0">Preparacion de pedidos</h3>
+        <button className="btn btn-outline-primary btn-sm" onClick={() => void previsualizarPdf()} disabled={generandoPdf || !items.length}>
+          {generandoPdf ? 'Generando...' : 'Vista previa'}
         </button>
       </div>
       {msg && <div className="alert alert-info py-2">{msg}</div>}
@@ -203,36 +210,14 @@ export default function PreparacionPedidosPage() {
                   <td>{p.totalUnidades}</td>
                   <td>{p.nombreEstado}</td>
                   <td className="d-flex gap-2">
-                    <button className="btn btn-sm btn-outline-secondary" onClick={() => void verDetalle(p.codigoPedido)}>
-                      {abierto === p.codigoPedido ? 'Ocultar' : 'Ver productos'}
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => void previsualizarPdf([p.codigoPedido])} disabled={generandoPdf}>
+                      {generandoPdf ? 'Cargando...' : 'Ver detalle'}
                     </button>
                     {p.codigoEstadoPedido === 2 && puedeEditar && <button className="btn btn-sm btn-outline-warning" onClick={() => void abrirEdicion(p.codigoPedido)}>Editar productos</button>}
                      {p.codigoEstadoPedido === 2 && <button className="btn btn-sm btn-primary" onClick={() => void confirmar(p.codigoPedido)}>Confirmar preparado</button>}
-                     <button className="btn btn-sm btn-outline-secondary ms-1" onClick={() => void imprimirPedidos([p.codigoPedido])} disabled={generandoPdf}>Imprimir</button>
                   </td>
                 </tr>
-                {abierto === p.codigoPedido && (
-                  <tr key={`${p.codigoPedido}-det`}>
-                    <td colSpan={7} className="bg-light">
-                      {cargandoDetalle === p.codigoPedido ? <div className="text-muted">Cargando productos...</div> : (
-                        <table className="table table-sm mb-0">
-                          <thead><tr><th>Producto</th><th className="text-end">Cantidad</th><th className="text-end">Precio</th><th>Faltante</th></tr></thead>
-                          <tbody>
-                            {(detalles[p.codigoPedido] || []).map(d => (
-                              <tr key={d.codigoPedidoDetalle}>
-                                <td data-label="Producto">{d.nombreProducto || `Producto ${d.codigoProducto}`}</td>
-                                <td data-label="Cantidad" className="text-end">{d.cantidad}</td>
-                                <td data-label="Precio" className="text-end">{Number(d.precioVenta).toFixed(2)}</td>
-                                <td data-label="Faltante">{d.esFaltante ? <span className="badge text-bg-warning">Faltante</span> : <span className="badge text-bg-success">OK</span>}</td>
-                              </tr>
-                            ))}
-                            {!detalles[p.codigoPedido]?.length && <tr><td colSpan={4} className="text-muted">Sin detalle</td></tr>}
-                          </tbody>
-                        </table>
-                      )}
-                    </td>
-                  </tr>
-                )}
+
               </>
             ))}
             {!items.length && <tr><td colSpan={7} className="text-muted">No hay pedidos en preparación</td></tr>}
@@ -248,6 +233,22 @@ export default function PreparacionPedidosPage() {
           onClose={cerrarEdicion}
           onExito={() => void trasEditar()}
         />
+      )}
+
+      {pdfPreviewUrl && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }} onClick={() => setPdfPreviewUrl(null)}>
+          <div className="modal-dialog modal-xl modal-dialog-centered" onClick={e => e.stopPropagation()}>
+            <div className="modal-content">
+              <div className="modal-header py-2">
+                <h5 className="modal-title">Vista previa - {pdfPreviewTitulo}</h5>
+                <button type="button" className="btn-close" onClick={() => setPdfPreviewUrl(null)} />
+              </div>
+              <div className="modal-body p-0">
+                <iframe src={pdfPreviewUrl} title="Vista previa PDF" style={{ width: '100%', height: '75vh', border: 0 }} />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

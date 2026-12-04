@@ -32,10 +32,10 @@ export default function LiquidacionHistorialPage() {
         <tbody>
           {items.map(h => <tr key={h.codigoLiquidacion}>
             <td>{h.codigoLiquidacion}</td><td>{new Date(h.fechaLiquidacion).toLocaleDateString()}</td><td>{h.codigoDespacho || h.despachos || '-'}</td><td>{h.nombreRepartidor || '-'}</td><td>{h.usuarioLiquida || `#${h.codigoUsuario}`}</td>
-            <td className="text-end">{h.totalPedidos}</td><td className="text-end">{q(h.totalEfectivo)}</td><td className="text-end">{q(h.totalDepositos)}</td><td className="text-end">{q(h.totalGastos)}</td><td className="text-end fw-semibold">{q(h.totalLiquidado)}</td>
+            <td className="text-end">{h.totalPedidos}</td><td className="text-end">{q(h.totalNotaCarga)}</td><td className="text-end">{q(h.totalEfectivo)}</td><td className="text-end">{q(h.totalDepositos)}</td><td className="text-end">{q(h.totalGastos)}</td><td className="text-end fw-semibold">{q(h.totalLiquidado)}</td>
             <td className="text-end"><button className="btn btn-sm btn-outline-primary" onClick={() => void verDetalle(h.codigoLiquidacion)}>Ver detalle</button></td>
           </tr>)}
-          {!items.length && <tr><td colSpan={11} className="text-center text-muted py-3 sin-registros">No hay liquidaciones registradas.</td></tr>}
+          {!items.length && <tr><td colSpan={12} className="text-center text-muted py-3 sin-registros">No hay liquidaciones registradas.</td></tr>}
         </tbody>
       </table></div>
     </div></div>
@@ -69,7 +69,7 @@ export default function LiquidacionHistorialPage() {
         </div>
       </div>
       <div className="d-flex flex-wrap gap-3 small border-top pt-2">
-        <div><span className="text-muted">Venta:</span> <strong>{q(detalle.totalVenta)}</strong></div>
+        <div><span className="text-muted">Nota carga:</span> <strong>{q(detalle.totalNotaCarga)}</strong></div><div><span className="text-muted">Venta:</span> <strong>{q(detalle.totalVenta)}</strong></div>
         <div><span className="text-muted">Rechazado:</span> <strong>{q(detalle.totalRechazado)}</strong></div>
         <div><span className="text-muted">Gastos:</span> <strong>{q(detalle.totalGastos)}</strong></div>
         <div><span className="text-muted">Liquidado:</span> <strong>{q(detalle.totalLiquidado)}</strong></div>

@@ -43,7 +43,7 @@ export default function CategoriaPage() {
       } else {
         setCategorias([])
       }
-      setMensaje(respuesta.mensaje)
+      setMensaje(respuesta.mensaje || '')
     } catch {
       setCategorias([])
       setMensaje('No fue posible comunicarse con la API.')

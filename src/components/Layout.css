@@ -1,4 +1,4 @@
-/* ????????? ESTRUCTURA GENERAL (fija: solo el contenido scrollea)
+﻿/* ????????? ESTRUCTURA GENERAL (fija: solo el contenido scrollea)
    Las variables de color y el fondo viven SOLO en el archivo
    de tema. Este archivo define estructura y comportamiento. ????????? */
 html, body {
@@ -49,13 +49,13 @@ html, body {
 }
 
 .layout-nav-link:hover {
-  background: var(--t-hover, rgba(59, 130, 246, 0.1));
+  background: var(--t-hover, rgba(74, 132, 199, 0.08));
   color: #ffffff !important;
 }
 
 .layout-nav-link.active,
 .layout-submenu-link.active {
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.28), rgba(59, 130, 246, 0.05));
+  background: linear-gradient(90deg, rgba(74, 132, 199, 0.20), rgba(74, 132, 199, 0.04));
   color: #ffffff !important;
   box-shadow: inset 3px 0 0 var(--acento);
 }
@@ -70,7 +70,7 @@ html, body {
 }
 
 .layout-grupo-btn:hover {
-  background: var(--t-hover, rgba(59, 130, 246, 0.1));
+  background: var(--t-hover, rgba(74, 132, 199, 0.08));
   color: #ffffff !important;
 }
 
@@ -89,7 +89,7 @@ html, body {
 }
 
 .layout-submenu-link:hover {
-  background: var(--t-hover, rgba(59, 130, 246, 0.1));
+  background: var(--t-hover, rgba(74, 132, 199, 0.08));
   color: #ffffff !important;
 }
 
@@ -312,3 +312,5 @@ html, body {
 .panel-notificaciones { border:0 !important; border-radius:12px !important; box-shadow:0 12px 40px rgba(0,0,0,.22) !important; overflow-y:auto !important; }
 .panel-notificaciones .list-group-item { border:0 !important; border-bottom:1px solid #eee !important; padding:.75rem .9rem; }
 .notificacion-card { border-radius:8px !important; margin:6px !important; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+
+

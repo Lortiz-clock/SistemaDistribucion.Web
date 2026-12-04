@@ -18,11 +18,10 @@ function RolesPage() {
 
       if (respuesta.exito && respuesta.datos) {
         setRoles(respuesta.datos)
-        setMensaje(respuesta.mensaje)
-        setExito(true)
+        setMensaje('')
       } else {
         setRoles([])
-        setMensaje(respuesta.mensaje)
+        setMensaje(respuesta.mensaje || 'No fue posible consultar los roles.')
         setExito(false)
       }
     } catch {
@@ -43,11 +42,8 @@ function RolesPage() {
         {/* ENCABEZADO */}
         <div className="roles-header">
           <h1 className="roles-title">
-            Administración de Roles
+            Administrar Rol
           </h1>
-          <p className="roles-subtitle">
-            Define los perfiles y sus permisos en el sistema.
-          </p>
         </div>
 
         {/* TARJETA */}
@@ -89,11 +85,11 @@ function RolesPage() {
           )}
 
           {/* TABLA */}
-          <div className="roles-table-container tabla-scroll">
+          <div className="roles-table-container tabla-scroll" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
 
             <table className="table table-bordered roles-table">
 
-              <thead>
+              <thead style={{ position: 'sticky', top: 0, zIndex: 2 }}>
                 <tr>
                   <th className="col-codigo">
                     Código

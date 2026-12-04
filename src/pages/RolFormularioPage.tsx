@@ -152,14 +152,9 @@ function RolFormularioPage() {
       <div className="roles-container">
 
         <div className="roles-header">
-          <h1 className="roles-title">
-            {esEdicion ? 'Editar Rol' : 'Agregar Rol'}
-          </h1>
-          <p className="roles-subtitle">
-            {esEdicion
-              ? 'Modifica la información y los permisos del rol.'
-              : 'Registra un nuevo rol con sus módulos y permisos.'}
-          </p>
+          <h6 className="roles-title">
+            {esEdicion ? 'Editar' : 'Agregar Rol'}
+          </h6>
         </div>
 
         <div className="roles-card roles-form-card">
@@ -175,7 +170,7 @@ function RolFormularioPage() {
             {/* ═══ DATOS GENERALES ═══ */}
             <div className="row mb-4">
               <div className="col-md-4 mb-3">
-                <label className="form-label">Nombre del Rol *</label>
+                <label className="form-label">Nombre</label>
                 <input
                   type="text"
                   className="form-control"
@@ -214,14 +209,12 @@ function RolFormularioPage() {
             </div>
 
             {/* ═══ TABLA DE CHECKBOXES ═══ */}
-            <h5 className="mb-1">Módulos y Permisos</h5>
-            <p className="text-muted mb-3" style={{ fontSize: '13px' }}>
-              Marca y <strong>Asigna</strong> los módulos para el rol
-            </p>
+            <h5 className="mb-1">Permisos</h5>
+            
 
-            <div className="table-responsive mb-4">
+            <div className="table-responsive mb-4" style={{ maxHeight: '40vh', overflowY: 'auto' }}>
               <table className="table table-bordered align-middle permisos-table">
-                <thead className="table-dark">
+                <thead className="table-dark" style={{ position: 'sticky', top: 0, zIndex: 2 }}>
                   <tr>
                     <th style={{ width: '90px' }} className="text-center">Asignar</th>
                     <th>Módulo</th>

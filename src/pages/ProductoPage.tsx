@@ -53,7 +53,7 @@ export default function ProductoPage() {
 
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setProducto(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
       } else {
         setProducto([])
         setMensaje(respuesta.mensaje)

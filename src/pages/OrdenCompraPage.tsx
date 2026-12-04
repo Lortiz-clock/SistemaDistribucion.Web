@@ -27,7 +27,7 @@ export default function ListarOrdenesPage() {
 
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setOrdenes(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
       } else {
         setOrdenes([])
         setMensaje(respuesta.mensaje)

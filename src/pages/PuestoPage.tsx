@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { consultarPuestos, desactivarPuesto } from '../services/puestoServices'
 import type { PuestoConsulta } from '../interfaces/PuestoConsulta'
@@ -36,10 +36,11 @@ export default function PuestoPage() {
 
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setPuestos(respuesta.datos)
+        setMensaje('')
       } else {
         setPuestos([])
+        setMensaje(respuesta.mensaje || '')
       }
-      setMensaje(respuesta.mensaje)
       setExito(respuesta.exito)
     } catch {
       setPuestos([])
@@ -49,7 +50,7 @@ export default function PuestoPage() {
   }
 
   const desactivar = (codigoPuesto: number) => {
-    confirmarAccion('¿Desactivar este puesto? Quedará inactivo, pero se conserva su historial.', async () => {
+    confirmarAccion('Â¿Desactivar este puesto? QuedarÃ¡ inactivo, pero se conserva su historial.', async () => {
       try {
         const respuesta = await desactivarPuesto(codigoPuesto)
         setMensaje(respuesta.mensaje)
@@ -97,7 +98,7 @@ export default function PuestoPage() {
             <input
               type="text"
               className="form-control"
-              placeholder="Buscar por código, nombre o descripción..."
+              placeholder="Buscar por cÃ³digo, nombre o descripciÃ³n..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
@@ -107,9 +108,9 @@ export default function PuestoPage() {
             <table className="table table-bordered proveedor-table">
               <thead>
                 <tr>
-                  <th>Código</th>
+                  <th>CÃ³digo</th>
                   <th>Nombre</th>
-                  <th>Descripción</th>
+                  <th>DescripciÃ³n</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -139,7 +140,7 @@ export default function PuestoPage() {
                             className="btn btn-sm btn-outline-danger"
                             onClick={() => desactivar(item.codigoPuesto)}
                             disabled={!item.estado}
-                            title={item.estado ? 'Desactivar puesto' : 'Ya está inactivo'}
+                            title={item.estado ? 'Desactivar puesto' : 'Ya estÃ¡ inactivo'}
                           >
                             Desactivar
                           </button>
@@ -163,3 +164,4 @@ export default function PuestoPage() {
     </div>
   )
 }
+

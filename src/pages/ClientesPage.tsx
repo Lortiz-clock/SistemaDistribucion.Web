@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { consultarCliente } from '../services/clienteService'
 import type { ClientesConsulta } from '../interfaces/ClientesConsulta'
@@ -94,10 +94,11 @@ export default function ClientesPage() {
       const respuesta = await consultarCliente()
       if (respuesta.exito && Array.isArray(respuesta.datos)) {
         setClientes(respuesta.datos)
+        setMensaje('')
       } else {
         setClientes([])
+        setMensaje(respuesta.mensaje || '')
       }
-      setMensaje(respuesta.mensaje)
     } catch {
       setClientes([])
       setMensaje('No fue posible comunicarse con la API.')
@@ -116,7 +117,7 @@ export default function ClientesPage() {
         <div className="inventario-header">
           <h1 className="inventario-title">Clientes</h1>
           <p className="inventario-subtitle">
-            Consulta y administra los clientes y su ubicación.
+            Consulta y administra los clientes y su ubicaciÃ³n.
           </p>
         </div>
 
@@ -146,12 +147,12 @@ export default function ClientesPage() {
               type="text"
               className="form-control"
               style={{ flex: '1 1 260px' }}
-              placeholder="Buscar por nombre, NIT, teléfono, dirección o referencia..."
+              placeholder="Buscar por nombre, NIT, telÃ©fono, direcciÃ³n o referencia..."
               value={busqueda}
               onChange={(e) => cambiarBusqueda(e.target.value)}
             />
 
-            <div className="btn-group" role="group" aria-label="Filtro de ubicación">
+            <div className="btn-group" role="group" aria-label="Filtro de ubicaciÃ³n">
               <button
                 type="button"
                 className={`btn btn-sm ${filtroUbicacion === 'todos' ? 'btn-primary' : 'btn-outline-primary'}`}
@@ -164,14 +165,14 @@ export default function ClientesPage() {
                 className={`btn btn-sm ${filtroUbicacion === 'con' ? 'btn-success' : 'btn-outline-success'}`}
                 onClick={() => cambiarUbicacion('con')}
               >
-                Con ubicación ({totalConUbicacion})
+                Con ubicaciÃ³n ({totalConUbicacion})
               </button>
               <button
                 type="button"
                 className={`btn btn-sm ${filtroUbicacion === 'sin' ? 'btn-warning' : 'btn-outline-warning'}`}
                 onClick={() => cambiarUbicacion('sin')}
               >
-                Sin ubicación ({totalSinUbicacion})
+                Sin ubicaciÃ³n ({totalSinUbicacion})
               </button>
             </div>
 
@@ -205,13 +206,13 @@ export default function ClientesPage() {
                     onClick={() => setOrden(orden === 'asc' ? 'desc' : 'asc')}
                     title="Ordenar por nombre"
                   >
-                    Nombre {orden === 'asc' ? '▲' : '▼'}
+                    Nombre {orden === 'asc' ? 'â–²' : 'â–¼'}
                   </th>
                   <th>NIT</th>
-                  <th>Teléfono</th>
-                  <th>Dirección</th>
+                  <th>TelÃ©fono</th>
+                  <th>DirecciÃ³n</th>
                   <th>Referencia</th>
-                  <th>Ubicación</th>
+                  <th>UbicaciÃ³n</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -240,7 +241,7 @@ export default function ClientesPage() {
                             </div>
                           </>
                         ) : (
-                          <span className="badge bg-warning text-dark">Sin ubicación</span>
+                          <span className="badge bg-warning text-dark">Sin ubicaciÃ³n</span>
                         )}
                       </td>
                       <td>
@@ -284,7 +285,7 @@ export default function ClientesPage() {
           {clientesFiltrados.length > POR_PAGINA && (
             <div className="d-flex justify-content-between align-items-center mt-3 flex-shrink-0">
               <small className="text-muted">
-                {inicio + 1}–{Math.min(inicio + POR_PAGINA, clientesFiltrados.length)} de{' '}
+                {inicio + 1}â€“{Math.min(inicio + POR_PAGINA, clientesFiltrados.length)} de{' '}
                 {clientesFiltrados.length}
               </small>
               <div className="d-flex align-items-center gap-2">
@@ -297,7 +298,7 @@ export default function ClientesPage() {
                   Anterior
                 </button>
                 <span className="small">
-                  Página {paginaActual} de {totalPaginas}
+                  PÃ¡gina {paginaActual} de {totalPaginas}
                 </span>
                 <button
                   type="button"

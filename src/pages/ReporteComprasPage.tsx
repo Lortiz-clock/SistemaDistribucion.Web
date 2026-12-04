@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { consultarComprasPorProveedor } from '../services/reporteCompraService'
 import { consultarProveedor } from '../services/proveedorServices'
@@ -34,7 +34,7 @@ function ReporteComprasPage() {
   }
 
   const consultar = async () => {
-    // Validación de formato (las reglas de negocio las valida el backend)
+    // ValidaciÃ³n de formato (las reglas de negocio las valida el backend)
     if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
       setMensaje('La fecha inicial no puede ser mayor que la fecha final.')
       return
@@ -50,10 +50,11 @@ function ReporteComprasPage() {
 
       if (respuesta.exito) {
         setReporte(respuesta.datos)
+        setMensaje('')
       } else {
         setReporte(null)
+        setMensaje(respuesta.mensaje || '')
       }
-      setMensaje(respuesta.mensaje)
     } catch (error) {
       setReporte(null)
       if (isAxiosError(error) && error.response?.data?.mensaje) {
@@ -155,7 +156,7 @@ function ReporteComprasPage() {
         <thead>
           <tr>
             <th>Proveedor</th>
-            <th>Órdenes</th>
+            <th>Ã“rdenes</th>
             <th>Pendientes</th>
             <th>Recepcionadas</th>
             <th className="text-end">Total comprado</th>
@@ -188,15 +189,15 @@ function ReporteComprasPage() {
         </tbody>
       </table>
 
-      {/* DETALLE DE ÓRDENES */}
-      <h2 className="mt-4">Detalle de órdenes</h2>
+      {/* DETALLE DE Ã“RDENES */}
+      <h2 className="mt-4">Detalle de Ã³rdenes</h2>
       <table className="table table-bordered table-striped">
         <thead>
           <tr>
-            <th>Código</th>
+            <th>CÃ³digo</th>
             <th>Proveedor</th>
-            <th>Fecha emisión</th>
-            <th>Fecha recepción</th>
+            <th>Fecha emisiÃ³n</th>
+            <th>Fecha recepciÃ³n</th>
             <th>Estado</th>
             <th className="text-end">Total</th>
           </tr>
@@ -216,7 +217,7 @@ function ReporteComprasPage() {
           ) : (
             <tr>
               <td colSpan={6} className="text-center">
-                No existen órdenes para los filtros seleccionados.
+                No existen Ã³rdenes para los filtros seleccionados.
               </td>
             </tr>
           )}

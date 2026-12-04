@@ -1,8 +1,8 @@
-/* ---------- Botón del grupo ---------- */
+﻿/* ---------- BotÃ³n del grupo ---------- */
 .layout-sidebar .layout-grupo-btn {
   display: flex;
   align-items: center;
-  justify-content: space-between; /* título a la izquierda, flecha a la derecha */
+  justify-content: space-between; /* tÃ­tulo a la izquierda, flecha a la derecha */
   gap: 10px;
   width: 100%;
   background: transparent;
@@ -28,29 +28,29 @@
 }
 
 .layout-sidebar .layout-grupo-btn:hover {
-  background: var(--t-hover, rgba(96, 165, 250, 0.14));
+  background: var(--t-hover, rgba(96, 165, 250, 0.10));
   color: #ffffff;
 }
 
 .layout-sidebar .layout-grupo-btn:focus-visible {
-  outline: 2px solid var(--acento, #3b82f6);
+  outline: 2px solid var(--acento, #4a84c7);
   outline-offset: 2px;
 }
 
 /* Grupo abierto: fondo suave */
 .layout-sidebar .layout-grupo.abierto > .layout-grupo-btn {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(74, 132, 199, 0.08);
   color: #ffffff;
 }
 
-/* Grupo que contiene la página actual: barra de acento a la izquierda */
+/* Grupo que contiene la pÃ¡gina actual: barra de acento a la izquierda */
 .layout-sidebar .layout-grupo.grupo-activo > .layout-grupo-btn {
   color: #ffffff;
-  box-shadow: inset 3px 0 0 var(--acento, #3b82f6);
+  box-shadow: inset 3px 0 0 var(--acento, #4a84c7);
 }
 
 .layout-sidebar .layout-grupo.grupo-activo > .layout-grupo-btn .layout-grupo-titulo svg {
-  color: var(--acento, #3b82f6);
+  color: var(--acento, #4a84c7);
 }
 
 /* ---------- Flecha (sin contador) ---------- */
@@ -74,7 +74,7 @@
   transform: rotate(180deg);
 }
 
-/* ---------- Submenú con apertura animada ---------- */
+/* ---------- SubmenÃº con apertura animada ---------- */
 .layout-sidebar .layout-submenu-wrap {
   display: grid;
   grid-template-rows: 0fr;
@@ -93,7 +93,7 @@
   gap: 2px;
   margin: 4px 0 6px 21px;
   padding: 2px 0 2px 12px;
-  border-left: 1px solid var(--t-borde, rgba(96, 165, 250, 0.22));
+  border-left: 1px solid var(--t-borde, rgba(96, 165, 250, 0.16));
   background: transparent;
   /* Cerrado: no se puede enfocar con teclado */
   visibility: hidden;
@@ -105,7 +105,7 @@
   transition-delay: 0s;
 }
 
-/* ---------- Enlaces del submenú (icono en lugar de viñeta) ---------- */
+/* ---------- Enlaces del submenÃº (icono en lugar de viÃ±eta) ---------- */
 .layout-sidebar .layout-submenu-link {
   display: flex;
   align-items: center;
@@ -118,7 +118,7 @@
   transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
-/* El icono propio de cada enlace sustituye a la antigua viñeta */
+/* El icono propio de cada enlace sustituye a la antigua viÃ±eta */
 .layout-sidebar .layout-submenu-link svg {
   flex-shrink: 0;
   color: rgba(148, 163, 184, 0.65);
@@ -126,7 +126,7 @@
 }
 
 .layout-sidebar .layout-submenu-link:hover {
-  background: var(--t-hover, rgba(96, 165, 250, 0.14));
+  background: var(--t-hover, rgba(96, 165, 250, 0.10));
   color: #ffffff;
   transform: translateX(2px);
 }
@@ -136,14 +136,14 @@
 }
 
 .layout-sidebar .layout-submenu-link.active {
-  background: rgba(59, 130, 246, 0.18);
+  background: rgba(74, 132, 199, 0.14);
   color: #ffffff;
   font-weight: 600;
 }
 
 .layout-sidebar .layout-submenu-link.active svg {
-  color: var(--acento, #3b82f6);
-  filter: drop-shadow(0 0 6px var(--acento, #3b82f6));
+  color: var(--acento, #4a84c7);
+  filter: drop-shadow(0 0 6px var(--acento, #4a84c7));
 }
 
 /* ---------- Respeta a quien reduce animaciones ---------- */

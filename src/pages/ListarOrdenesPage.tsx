@@ -71,7 +71,7 @@ function ListarOrdenesPage() {
         const respuesta = await consultarOrdenesCompra()
         if (respuesta.exito && respuesta.datos) {
           setOrdenes(respuesta.datos)
-          setMensaje(respuesta.mensaje)
+          setMensaje('')
         } else {
           setMensaje('No se encontraron órdenes.')
         }

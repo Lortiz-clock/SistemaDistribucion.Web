@@ -18,7 +18,7 @@ function MarcaPage() {
 
       if (respuesta.exito && respuesta.datos) {
         setMarcas(respuesta.datos)
-        setMensaje(respuesta.mensaje)
+        setMensaje('')
         setExito(true)
       } else {
         setMarcas([])
