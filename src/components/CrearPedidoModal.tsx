@@ -160,7 +160,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         setError(`La cantidad de "${l.producto.nombre}" debe ser mayor a 0.`)
         return
       }
-      // Se permite crear pedido aunque exceda el stock disponible; se notificarÃ¡ faltante.
+      
       if (l.precioVenta <= 0) {
         setError(`El precio de "${l.producto.nombre}" debe ser mayor a 0.`)
         return
@@ -226,7 +226,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title">
-              {pedidoExistente ? 'Editar pedido' : 'Crear pedido'} â€”{' '}
+              {pedidoExistente ? 'Editar pedido' : 'Crear pedido'}{' '}
               <span className="text-primary">{nombreCliente}</span>
               {pedidoExistente && (
                 <span className="badge bg-info ms-2">#{pedidoExistente.encabezado.codigoPedido}</span>
@@ -280,7 +280,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                               <div>
                                 <div className="fw-semibold">{p.nombre}</div>
                                 <small className="text-muted">
-                                  Disponible: {p.existenciaDisponible} unidades Â· Sugerido: {formatearQ(p.precioSugerido)}
+                                  Disponible: {p.existenciaDisponible} unidades · Sugerido: {formatearQ(p.precioSugerido)}
                                 </small>
                               </div>
                               <button className="btn btn-sm btn-outline-primary" onClick={() => agregarLinea(p)}>
@@ -296,7 +296,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                 </div>
 
                 <label className="form-label fw-semibold">
-                  LÃ­neas del pedido ({lineas.length})
+                  Lineas del pedido ({lineas.length})
                 </label>
                 {lineas.length === 0 ? (
                   <div className="text-center text-muted py-3 border rounded small">

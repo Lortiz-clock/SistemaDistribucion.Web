@@ -84,8 +84,7 @@ function ReporteComprasPage() {
 
   return (
     <div className="container mt-4">
-      <h1>Reporte de compras por proveedor</h1>
-      <p>Consulta las compras filtrando por proveedor, fechas y estado.</p>
+      <h2>Reporte de compras por proveedor</h2>
 
       {/* FILTROS */}
       <div className="row g-3 mb-3">
@@ -150,13 +149,12 @@ function ReporteComprasPage() {
 
       {mensaje && <div className="alert alert-info">{mensaje}</div>}
 
-      {/* RESUMEN POR PROVEEDOR */}
-      <h2 className="mt-4">Resumen por proveedor</h2>
+      <h2 className="mt-3">Resumen por proveedor</h2>
       <table className="table table-bordered table-striped">
         <thead>
           <tr>
             <th>Proveedor</th>
-            <th>Ã“rdenes</th>
+            <th>Ordenes</th>
             <th>Pendientes</th>
             <th>Recepcionadas</th>
             <th className="text-end">Total comprado</th>
@@ -189,15 +187,14 @@ function ReporteComprasPage() {
         </tbody>
       </table>
 
-      {/* DETALLE DE Ã“RDENES */}
-      <h2 className="mt-4">Detalle de Ã³rdenes</h2>
+      <h3 className="mt-4">Detalle de Ordenes</h3>
       <table className="table table-bordered table-striped">
         <thead>
           <tr>
-            <th>CÃ³digo</th>
+            <th>Codigo</th>
             <th>Proveedor</th>
-            <th>Fecha emisiÃ³n</th>
-            <th>Fecha recepciÃ³n</th>
+            <th>Fecha emision</th>
+            <th>Fecha recepcion</th>
             <th>Estado</th>
             <th className="text-end">Total</th>
           </tr>
@@ -217,7 +214,7 @@ function ReporteComprasPage() {
           ) : (
             <tr>
               <td colSpan={6} className="text-center">
-                No existen Ã³rdenes para los filtros seleccionados.
+                No existen Ordenes para los filtros seleccionados.
               </td>
             </tr>
           )}

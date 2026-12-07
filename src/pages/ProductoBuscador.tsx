@@ -80,7 +80,7 @@ function ProductoBuscador({ productos, seleccionado, onSeleccionar }: Props) {
       <input
         type="text"
         className="form-control"
-        placeholder="Seleccione o busque..."
+        placeholder="Seleccione"
         value={valorInput}
         autoComplete="off"
         onFocus={abierto ? undefined : abrir}

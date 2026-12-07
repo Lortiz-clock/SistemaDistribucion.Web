@@ -16,8 +16,7 @@ interface ItemCarrito extends DetalleCompraItem {
   metaPct: string
 }
 
-// Unidades que trae una caja, tomadas del catalogo de productos.
-// El factor viene de tbl_Productos.UnidadesCaja (unidades por caja).
+
 const obtenerFactorCaja = (producto: any): number => Number(producto?.unidadesCaja) || 0
 
 function AgregarOrdenPage() {
@@ -242,11 +241,11 @@ function AgregarOrdenPage() {
 
             <h5>Agregar Producto</h5>
             <div className="row align-items-end mb-3">
-              <div className="col-md-3">
+              <div className="col-md-2">
                 <label className="form-label">Producto:</label>
                 <ProductoBuscador productos={productos} seleccionado={codigoProducto} onSeleccionar={(p) => { setCodigoProducto(p ? p.codigoProducto : 0); setModoCaja(false); setCajasPedidas(0); setCantidadPedida(0); }} />
               </div>
-              <div className="col-md-1">
+              <div className="col-auto">
                 <label className="form-label">Tipo</label>
                 <select className="form-select" value={usarCaja ? 'caja' : 'unidad'} onChange={(e) => { setModoCaja(e.target.value === 'caja'); setCajasPedidas(0); setCantidadPedida(0); }} disabled={factorCaja <= 1}>
                   <option value="unidad">Unidad</option>
@@ -333,11 +332,11 @@ function AgregarOrdenPage() {
             <div className="text-end mb-3">
               <div className="d-inline-block text-start border rounded p-3" style={{ backgroundColor: '#f8f9fa', color: '#212529' }}>
                 <div className="d-flex justify-content-between gap-5">
-                  <span>Productos distintos:</span>
+                  <span>Productos:</span>
                   <strong>{carrito.length}</strong>
                 </div>
                 <div className="d-flex justify-content-between gap-5">
-                  <span>Unidades totales:</span>
+                  <span>Unidades:</span>
                   <strong>{carrito.reduce((acc, item) => acc + item.cantidadPedida, 0)}</strong>
                 </div>
                 <hr className="my-2" />
