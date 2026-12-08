@@ -157,16 +157,16 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
 
     for (const l of lineas) {
       if (l.cantidad <= 0) {
-        setError(`La cantidad de "${l.producto.nombre}" debe ser mayor a 0.`)
+        setError(`La cantidad de ${l.producto.nombre} debe ser mayor a 0.`)
         return
       }
       
       if (l.precioVenta <= 0) {
-        setError(`El precio de "${l.producto.nombre}" debe ser mayor a 0.`)
+        setError(`El precio de ${l.producto.nombre} debe ser mayor a 0.`)
         return
       }
       if (l.precioVenta < l.producto.precioMinimo) {
-        setError(`El precio de venta de "${l.producto.nombre}" estÃ¡ por debajo del mÃ­nimo permitido.`)
+        setError(`El precio de venta de ${l.producto.nombre} esta por debajo del minimo permitido.`)
         return
       }
     }
@@ -212,8 +212,8 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         isAxiosError(err) && err.response?.data?.mensaje
           ? err.response.data.mensaje
           : pedidoExistente
-            ? 'No se pudo editar el pedido. Revisa tu conexiÃ³n.'
-            : 'No se pudo guardar el pedido. Revisa tu conexiÃ³n.'
+            ? 'No se pudo editar el pedido. Revisa tu conexion.'
+            : 'No se pudo guardar el pedido. Revisa tu conexion.'
       )
     } finally {
       setGuardando(false)
@@ -271,7 +271,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                     <div style={{ maxHeight: 190, overflowY: 'auto' }}>
                       {productosDisponibles.length === 0 ? (
                         <div className="text-center text-muted py-3 small">
-                          {busqueda ? 'No se encontraron productos con ese nombre.' : 'Todos los productos ya estÃ¡n en el pedido.'}
+                          {busqueda ? 'No se encontraron productos con ese nombre.' : 'Todos los productos ya estan en el pedido.'}
                         </div>
                       ) : (
                         <ul className="list-group list-group-flush">
@@ -381,7 +381,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                     maxLength={500}
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
-                    placeholder="Notas internas para este pedidoâ€¦"
+                    placeholder="Notas internas para este pedido"
                   />
                 </div>
               </>

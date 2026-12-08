@@ -708,7 +708,7 @@ export default function PedidosPage() {
         </div>
       )}
 
-            {/* Modal: Cierre de venta */}
+      
       {cierreAbierto && (
         <div className="modal d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
           <div className="modal-dialog modal-dialog-centered">
@@ -719,12 +719,12 @@ export default function PedidosPage() {
               </div>
               <div className="modal-body">
                 <p className="mb-2">
-                  ¿Confirmas el cierre de venta del <strong>{new Date().toISOString().split('T')[0]}</strong>
+                  ¿Confirmar cierre de venta <strong>{new Date().toISOString().split('T')[0]}</strong>
                   {codigoEmpleado > 0 ? <> (Empleado <strong>{codigoEmpleado}</strong>)</> : ''}?
                 </p>
                 <div className="alert alert-warning mb-0">
                   <Power size={16} className="me-1" />
-                  Al cerrar la venta del día, los pedidos pasarán a <strong>"En preparación"</strong> y no podrás ingresar más pedidos para esta fecha.
+                   Al cerrar la venta no podrás ingresar ni editar pedidos.
                 </div>
               </div>
               <div className="modal-footer">
@@ -737,7 +737,7 @@ export default function PedidosPage() {
                   onClick={guardarCierre}
                   disabled={cerrando || !codigoEmpleado}
                 >
-                  {cerrando ? <><Power size={14} className="spin" /> Cerrando...</> : <><Power size={14} /> Confirmar cierre</>}
+                  {cerrando ? <><Power size={14} className="spin" /> Cerrando...</> : <><Power size={14} /> Confirmar</>}
                 </button>
               </div>
             </div>

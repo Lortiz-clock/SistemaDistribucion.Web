@@ -147,12 +147,12 @@ export default function ClientesPage() {
               type="text"
               className="form-control"
               style={{ flex: '1 1 260px' }}
-              placeholder="Buscar por nombre, NIT, telÃ©fono, direcciÃ³n o referencia..."
+              placeholder="Buscar por nombre, NIT, telefono, direccion o referencia..."
               value={busqueda}
               onChange={(e) => cambiarBusqueda(e.target.value)}
             />
 
-            <div className="btn-group" role="group" aria-label="Filtro de ubicaciÃ³n">
+            <div className="btn-group" role="group" aria-label="Filtro de ubicacion">
               <button
                 type="button"
                 className={`btn btn-sm ${filtroUbicacion === 'todos' ? 'btn-primary' : 'btn-outline-primary'}`}
@@ -241,7 +241,7 @@ export default function ClientesPage() {
                             </div>
                           </>
                         ) : (
-                          <span className="badge bg-warning text-dark">Sin ubicaciÃ³n</span>
+                          <span className="badge bg-warning text-dark">Sin ubicacion</span>
                         )}
                       </td>
                       <td>

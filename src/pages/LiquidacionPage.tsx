@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { crearLiquidacion, despachosPendientesLiquidacion, detalleDespachoLiquidacion } from '../services/operacionesPedidoService'
 import type { DespachoPendienteLiquidacion, LiquidacionDespachoDetalle } from '../interfaces/OperacionesPedido'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 const q = (n: number) => `Q ${Number(n || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const DENOMS: { denominacion: number; tipo: 'BILLETE' | 'MONEDA'; label: string }[] = [
@@ -16,6 +18,118 @@ type Draft = { efectivo: Record<string, number>; depositos: Deposito[]; seccione
 const draftKey = (id: number) => `liq-draft-${id}`
 const draftVacio = (): Draft => ({ efectivo: {}, depositos: [], secciones: { billetes: true, monedas: false, depositos: false } })
 const cargarDraft = (id: number): Draft => { try { const raw = localStorage.getItem(draftKey(id)); if (!raw) return draftVacio(); const d = JSON.parse(raw); return { ...draftVacio(), ...d, secciones: { ...draftVacio().secciones, ...(d.secciones || {}) } } } catch { return draftVacio() } }
+
+const generarPDFDespacho = (detalle: LiquidacionDespachoDetalle, totalNotaCarga: number, totalEntregado: number, totalRechazado: number, totalLiquidar: number) => {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const pageWidth = doc.internal.pageSize.getWidth()
+
+  // Encabezado
+  doc.setFontSize(16)
+  doc.setFont('helvetica', 'bold')
+  doc.text('LIQUIDACIÓN DE NOTA DE CARGA', pageWidth / 2, 15, { align: 'center' })
+
+  doc.setFontSize(10)
+  doc.setFont('helvetica', 'normal')
+  doc.text(`Nota: ${detalle.codigoDespacho}`, 20, 25)
+  doc.text(`Repartidor: ${detalle.nombreRepartidor}`, 20, 32)
+  doc.text(`Fecha: ${new Date().toLocaleDateString('es-GT')}`, 20, 39)
+  doc.text(`Fecha liquidación: ${new Date().toLocaleDateString('es-GT')}`, 110, 25)
+
+  // Tabla de pedidos
+  const tablaPedidos = detalle.pedidos.map(p => (
+    [
+      p.codigoPedido,
+      p.nombreCliente,
+      p.nombreEstado,
+      q(p.totalPedido),
+      q(p.totalEntregado),
+      q(p.totalRechazado),
+      p.yaLiquidado ? 'Sí' : 'No'
+    ]
+  ))
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Pedido', 'Cliente', 'Estado', 'Total Pedido', 'Entregado', 'Rechazado/Dev.', 'Liquidado']],
+    body: tablaPedidos,
+    theme: 'striped',
+    headStyles: { fillColor: [41, 128, 185], textColor: 255 },
+    alternateRowStyles: { fillColor: [235, 245, 251] },
+    columnStyles: {
+      0: { cellWidth: 20 },
+      1: { cellWidth: 45 },
+      2: { cellWidth: 30 },
+      3: { cellWidth: 30, halign: 'right' },
+      4: { cellWidth: 30, halign: 'right' },
+      5: { cellWidth: 30, halign: 'right' },
+      6: { cellWidth: 25, halign: 'center' }
+    }
+  })
+
+  // Resumen de totales
+  const finalY = (doc as any).lastAutoTable.finalY + 15
+  doc.setFontSize(12)
+  doc.setFont('helvetica', 'bold')
+  doc.text('Resumen de Cuadre', 20, finalY)
+
+  const resumen = [
+    ['Total nota', q(totalNotaCarga)],
+    ['Entregado', q(totalEntregado)],
+    ['Rechazado/Dev.', q(totalRechazado)],
+    ['A liquidar', q(totalLiquidar)]
+  ]
+
+  autoTable(doc, {
+    startY: finalY + 5,
+    head: [['Concepto', 'Monto']],
+    body: resumen,
+    theme: 'grid',
+    columnStyles: { 0: { cellWidth: 100 }, 1: { cellWidth: 40, halign: 'right' } }
+  })
+
+  // Detalle de devoluciones/rechazos si existen
+  const novs = detalle.novedades || []
+  if (novs.length > 0) {
+    const yFinal = (doc as any).lastAutoTable.finalY + 15
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Detalle de Devoluciones/Rechazos', 20, yFinal)
+
+    const tablaNovedades = novs.map((n, idx) => {
+      const cant = Number(n.cantidadRechazada || 0) + Number(n.cantidadDevuelta || 0)
+      const uc = Number(n.unidadesCaja || 1)
+      const cantTxt = uc > 1 ? cant + ' und (' + (cant / uc).toLocaleString('es-GT', { maximumFractionDigits: 2 }) + ' cajas)' : cant + ' und'
+      return [
+        idx + 1,
+        n.codigoPedido,
+        n.nombreProducto || `Producto ${n.codigoPedidoDetalle}`,
+        n.tipoMovimiento === 'DEVOLUCION' ? 'Devolución' : ((n.motivo || '').toLowerCase().includes('parcial') ? 'Devolución parcial' : 'Rechazo'),
+        cantTxt,
+        q(n.totalNovedad),
+        n.motivo || '-'
+      ]
+    })
+
+    autoTable(doc, {
+      startY: yFinal + 5,
+      head: [['#', 'Pedido', 'Producto', 'Movimiento', 'Cantidad', 'Monto', 'Motivo']],
+      body: tablaNovedades,
+      theme: 'striped',
+      headStyles: { fillColor: [192, 57, 43], textColor: 255 },
+      columnStyles: {
+        0: { cellWidth: 10 },
+        1: { cellWidth: 20 },
+        2: { cellWidth: 40 },
+        3: { cellWidth: 25 },
+        4: { cellWidth: 25 },
+        5: { cellWidth: 25, halign: 'right' },
+        6: { cellWidth: 30 }
+      }
+    })
+  }
+
+  doc.save(`Liquidacion_${detalle.codigoDespacho}.pdf`)
+}
 
 export default function LiquidacionPage() {
   const nav = useNavigate()
@@ -188,23 +302,11 @@ export default function LiquidacionPage() {
 
 
       <h6 className="mb-2">Pedidos de la nota</h6>
-      <div className="table-responsive mb-3" style={{ maxHeight: 140, overflowY: 'auto' }}>
-        <table className="table table-sm align-middle mb-0">
-          <thead className="table-light" style={{ position: 'sticky', top: 0, zIndex: 1 }}><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th className="text-end">Total pedido</th><th className="text-end">Entregado</th><th className="text-end">Rechazado/Dev.</th><th></th></tr></thead>
-          <tbody>{detalle.pedidos.map(p => {
-            const novs = (detalle.novedades || []).filter(n => n.codigoPedido === p.codigoPedido)
-            const tieneRechazo = novs.length > 0 || Number(p.totalRechazado || 0) > 0 || p.codigoEstadoPedido === 6
-            return <tr key={p.codigoPedido} className={tieneRechazo ? 'table-warning' : ''}>
-              <td>{p.codigoPedido}</td>
-              <td>{p.nombreCliente}</td>
-              <td><span className={`badge ${p.codigoEstadoPedido===7?'text-bg-success':p.codigoEstadoPedido===6?'text-bg-danger':p.codigoEstadoPedido===5?'text-bg-primary':'text-bg-secondary'}`}>{p.nombreEstado}</span>{p.yaLiquidado ? <span className="badge text-bg-dark ms-1">Liquidado</span> : null}</td>
-              <td className="text-end">{q(p.totalPedido)}</td>
-              <td className="text-end">{q(p.totalEntregado)}</td>
-              <td className="text-end">{q(p.totalRechazado)}</td>
-              <td className="text-end">{tieneRechazo && <button className="btn btn-sm btn-outline-warning" onClick={() => setPedidoDetalle(p.codigoPedido)}>Ver detalle</button>}</td>
-            </tr>
-          })}</tbody>
-        </table>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <span className="text-muted small">{detalle.pedidos.length} pedidos en esta nota de carga</span>
+        <button className="btn btn-primary" onClick={() => generarPDFDespacho(detalle, totalNotaCarga, totalEntregado, totalRechazado, totalLiquidar)}>
+          📄 Vista previa PDF de la nota
+        </button>
       </div>
 
       {hayDevoluciones && <div className="form-check mb-3">

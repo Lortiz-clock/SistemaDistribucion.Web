@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { User, Lock, Eye, EyeOff } from 'lucide-react'
 import { loginUsuario } from '../services/authService'
 import type { UsuarioLogin } from '../interfaces/UsuarioLogin'
@@ -47,7 +48,9 @@ function Login() {
         setMensaje(respuesta.mensaje || 'Credenciales incorrectos.')
       }
     } catch (error) {
-      setMensaje('No fue posible comunicarse con la API.')
+      setMensaje(isAxiosError(error) && error.response?.data?.mensaje
+        ? error.response.data.mensaje
+        : 'Credenciales no válidas.')
     } finally {
       setCargando(false)
     }

@@ -1,4 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { isAxiosError } from 'axios'
 import { jsPDF } from 'jspdf'
 import autoTable, { type CellHookData } from 'jspdf-autotable'
 import { asignarDespacho, confirmarCargaDespacho, consultarRepartidores, desasignarDespacho, obtenerCarga } from '../services/operacionesPedidoService'
@@ -80,6 +81,10 @@ export default function DespachoCargaPage() {
       const r = await confirmarCargaDespacho(codigoDespacho)
       setMsg(r.mensaje || '')
       await cargar()
+    } catch (error: any) {
+      setMsg(isAxiosError(error) && error.response?.data?.mensaje
+        ? error.response.data.mensaje
+        : 'No se pudo confirmar la carga.')
     } finally { setOcupado(false) }
   }
 

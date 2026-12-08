@@ -24,7 +24,19 @@ export default function NotificacionesPanel() {
     }
   }
 
-  useEffect(() => { void cargar() }, [])
+  useEffect(() => {
+    void cargar()
+    const id = window.setInterval(() => { void cargar() }, 15000)
+    const onVis = () => { if (document.visibilityState === 'visible') void cargar() }
+    const onFocus = () => { void cargar() }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [])
 
   const alertas = notificaciones.filter(n => n.tipo === 'FALTANTE_STOCK_CIERRE')
   const sinLeer = alertas.filter(n => !n.leida).length
