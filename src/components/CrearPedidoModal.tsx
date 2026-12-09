@@ -226,7 +226,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title">
-              {pedidoExistente ? 'Editar pedido' : 'Crear pedido'}{' '}
+              {pedidoExistente ? 'Editar pedido' : '  '}{' '}
               <span className="text-primary">{nombreCliente}</span>
               {pedidoExistente && (
                 <span className="badge bg-info ms-2">#{pedidoExistente.encabezado.codigoPedido}</span>
@@ -247,7 +247,6 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
 
             {!resultado && (
               <>
-                <label className="form-label fw-semibold">Agregar producto</label>
                 <div className="border rounded mb-3">
                   <div className="p-2 border-bottom bg-light">
                     <div className="input-group">
@@ -283,9 +282,9 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                                   Disponible: {p.existenciaDisponible} unidades · Sugerido: {formatearQ(p.precioSugerido)}
                                 </small>
                               </div>
-                              <button className="btn btn-sm btn-outline-primary" onClick={() => agregarLinea(p)}>
+                              <button className="btn btn-sm btn-success" onClick={() => agregarLinea(p)}>
                                 <Plus size={14} className="me-1" />
-                                Agregar
+                                Pedido
                               </button>
                             </li>
                           ))}
