@@ -239,7 +239,7 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
             {resultado && (
               <div className="alert alert-success d-flex align-items-center gap-2">
                 <CheckCircle2 size={20} />
-                <div>Pedido #{resultado.codigoPedido} creado correctamente. Cerrandoâ€¦</div>
+                <div>Pedido #{resultado.codigoPedido} creado correctamente. Cerrando</div>
               </div>
             )}
 
@@ -247,13 +247,16 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
 
             {!resultado && (
               <>
-                <div className="border rounded mb-3">
-                  <div className="p-2 border-bottom bg-light">
-                    <div className="input-group">
-                      <span className="input-group-text"><Search size={16} /></span>
+                <div className="border-secondary rounded mb-3">
+                  <div className="p-3 bg-light">
+                    <div className="input-group shadow-sm rounded-pill overflow-hidden border"
+                    style={{backgroundColor: '"ffffff'}}
+                    > 
+                    {/*cambios en el buscador shadow agrega una sombra, rounded redondea los extermos, overflow osulta las esquinas que salen*/}
+                      <span className="d-flex align-items-center text-success ps-3 pe-1" style={{ backgroundColor: '#ffffff', color: '#198754' }}><Search size={18} /></span>
                       <input
                         type="text"
-                        className="form-control"
+                        className="flex-grow-1 border-0 py-2 px-3"
                         placeholder="Buscar producto por nombre..."
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
@@ -279,7 +282,11 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                               <div>
                                 <div className="fw-semibold">{p.nombre}</div>
                                 <small className="text-muted">
-                                  Disponible: {p.existenciaDisponible} unidades · Sugerido: {formatearQ(p.precioSugerido)}
+                                  Disponible:{''}
+                                  <span className={p.existenciaDisponible > 0 ? 'text-success' : 'text-danger fw-semibold'}> {/*color rojo para existencias en 0 */}
+                                    {p.existenciaDisponible} unidades   
+                                    </span>{''} 
+                                  · Sugerido: {formatearQ(p.precioSugerido)}
                                 </small>
                               </div>
                               <button className="btn btn-sm btn-success" onClick={() => agregarLinea(p)}>

@@ -24,8 +24,8 @@ import { GripVertical, MapPin, Trash2, UserPlus } from 'lucide-react'
 import {
   asignarClientes,
   obtenerClientesDisponibles,
+  obtenerEmpleadosParaPlanificador,
   obtenerRuta,
-  obtenerVendedores,
   reordenarRuta,
   retirarCliente
 } from '../services/planificadorService'
@@ -183,7 +183,10 @@ function ZonaRuta({ children }: { children: ReactNode }) {
 export default function PlanificadorRutasPage() {
   const [vendedores, setVendedores] = useState<VendedorPuesto[]>([])
   const [vendedor, setVendedor] = useState(0)
-  const [dia, setDia] = useState(1)
+  const [dia, setDia] = useState(() => {
+    const d = new Date().getDay() // 0=Dom, 1=Lun, ..., 6=Sab
+    return d === 0 ? 6 : d
+  })
   const [ruta, setRuta] = useState<ClienteRutaPlan[]>([])
   const [disponibles, setDisponibles] = useState<ClienteDisponible[]>([])
   const [marcados, setMarcados] = useState<number[]>([])
@@ -228,7 +231,7 @@ export default function PlanificadorRutasPage() {
 
     const cargar = async () => {
       try {
-        const res = await obtenerVendedores('Vendedor')
+        const res = await obtenerEmpleadosParaPlanificador()
         if (cancelado) return
 
         if (!res.exito) {
@@ -241,7 +244,7 @@ export default function PlanificadorRutasPage() {
         setVendedores(lista)
 
         if (lista.length === 0) {
-          setAlerta({ tipo: 'warning', texto: 'No hay empleados con el puesto de Vendedor.' })
+          setAlerta({ tipo: 'warning', texto: 'No hay empleados disponibles para asignar rutas.' })
           setCargando(false)
           return
         }
@@ -249,7 +252,7 @@ export default function PlanificadorRutasPage() {
         setVendedor(lista[0].codigoEmpleado)
       } catch {
         if (!cancelado) {
-          setAlerta({ tipo: 'danger', texto: 'No se pudo cargar la lista de vendedores.' })
+          setAlerta({ tipo: 'danger', texto: 'No se pudo cargar la lista de empleados.' })
           setCargando(false)
         }
       }
@@ -389,14 +392,14 @@ export default function PlanificadorRutasPage() {
 
       <div className="row g-3 mb-3">
         <div className="col-md-6">
-          <label className="form-label fw-semibold">Vendedor</label>
+          <label className="form-label fw-semibold">Empleado</label>
           <select
             className="form-select"
             value={vendedor}
             disabled={vendedores.length === 0}
             onChange={(e: ChangeEvent<HTMLSelectElement>) => setVendedor(Number(e.target.value))}
           >
-            {vendedores.length === 0 && <option value={0}>(sin vendedores)</option>}
+            {vendedores.length === 0 && <option value={0}>(sin empleados)</option>}
             {vendedores.map(v => (
               <option key={v.codigoEmpleado} value={v.codigoEmpleado}>
                 {v.nombreCompleto}
@@ -441,7 +444,7 @@ export default function PlanificadorRutasPage() {
               <ZonaRuta>
                 {ruta.length === 0 ? (
                   <div className="border rounded-3 p-4 text-center text-muted bg-light">
-                    Sin clientes para el {nombreDia.toLowerCase()}. Arrǭstralos aqu�� desde la derecha.
+                    Sin clientes para el {nombreDia.toLowerCase()}. Arrastra desde la derecha.
                   </div>
                 ) : rutaFiltrada.length === 0 ? (
                   <div className="border rounded-3 p-4 text-center text-muted bg-light">Sin clientes que coincidan con la búsqueda.</div>

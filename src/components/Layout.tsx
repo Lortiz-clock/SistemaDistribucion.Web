@@ -25,12 +25,11 @@ const definicionGrupos = [
   {
     nombre: 'Ordenes de Compra',
     icono: ShoppingCart,
-    prefijos: ['/dashboard/ordenes', '/dashboard/recepcion', '/dashboard/proveedores'],
+    prefijos: ['/dashboard/ordenes', '/dashboard/recepcion'],
     items: [
-      { contiene: '/dashboard/ordenes/nueva', nombre: 'Nueva Orden' },
       { contiene: '/dashboard/ordenes/listar', nombre: 'Ordenes de Compra' },
-      { contiene: '/dashboard/proveedores', nombre: 'Proveedores' },
-      { contiene: '/dashboard/recepcion', nombre: 'Recepcion' }
+      { contiene: '/dashboard/ordenes/nueva', nombre: 'Nueva Orden' },
+      { contiene: '/dashboard/recepcion', nombre: 'Recepción de Mercadería' }
     ]
   },
   {
@@ -99,7 +98,12 @@ function agruparModulos(modulos: Modulo[]): GrupoMenu[] {
   for (const def of definicionGrupos) {
     // Los módulos del usuario que pertenecen a este grupo (en el orden del grupo)
     const items = def.items
-      .map((i) => modulos.find((m) => m.rutaFront === i.contiene))
+      .map((i) => {
+        const matches = modulos.filter((m) => i.contiene.startsWith(m.rutaFront));
+        return matches.length > 0
+          ? matches.sort((a, b) => b.rutaFront.length - a.rutaFront.length)[0]
+          : undefined;
+      })
       .filter((m): m is Modulo => !!m)
 
     if (items.length >= 2) {

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { consultarOrdenesCompra, buscarDetalleCompra } from '../services/ordenCompraService'
 import type { OrdenCompraConsultar } from '../interfaces/OrdenCompraConsultar'
 import type { DetalleCompraConsultar } from '../interfaces/DetalleCompraConsultar'
@@ -32,7 +31,6 @@ const calcularEstadoFecha = (fechaResep: string) => {
 }
 
 function ListarOrdenesPage() {
-  const navigate = useNavigate()
   const [ordenes, setOrdenes] = useState<OrdenCompraConsultar[]>([])
   const [mensaje, setMensaje] = useState('')
   const [busqueda, setBusqueda] = useState('')
@@ -176,21 +174,15 @@ function ListarOrdenesPage() {
                            </>
                         )}                        
                       </td> 
-                      <td className="text-center">
-                        <div className="d-flex gap-2 justify-content-center">
-                          <button 
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => verDetalle(orden)}
-                          >
-                            Ver detalles
-                          </button>
-                          <button
-                            className="btn btn-sm btn-outline-secondary"
-                            onClick={() => navigate(`/dashboard/ordenes/editar/${orden.codigoCompra}`)}
-                          >
-                           Editar
-                          </button>
-                        </div>
+<td className="text-center">
+                          <div className="d-flex gap-2 justify-content-center">
+                            <button 
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => verDetalle(orden)}
+                            >
+                              Ver detalles
+                            </button>
+                          </div>
                       </td>
                     </tr>
                   )

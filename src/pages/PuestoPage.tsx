@@ -98,7 +98,7 @@ export default function PuestoPage() {
             <input
               type="text"
               className="form-control"
-              placeholder="Buscar por cÃ³digo, nombre o descripciÃ³n..."
+              placeholder="Buscar por codigo, nombre o descripcion..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
@@ -108,9 +108,9 @@ export default function PuestoPage() {
             <table className="table table-bordered proveedor-table">
               <thead>
                 <tr>
-                  <th>CÃ³digo</th>
+                  <th>Codigo</th>
                   <th>Nombre</th>
-                  <th>DescripciÃ³n</th>
+                  <th>Descripcion</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>

@@ -117,7 +117,7 @@ export default function ClientesPage() {
         <div className="inventario-header">
           <h1 className="inventario-title">Clientes</h1>
           <p className="inventario-subtitle">
-            Consulta y administra los clientes y su ubicaciÃ³n.
+            Consulta y administra los clientes y su ubicacion.
           </p>
         </div>
 
@@ -165,14 +165,14 @@ export default function ClientesPage() {
                 className={`btn btn-sm ${filtroUbicacion === 'con' ? 'btn-success' : 'btn-outline-success'}`}
                 onClick={() => cambiarUbicacion('con')}
               >
-                Con ubicaciÃ³n ({totalConUbicacion})
+                Con ubicacion ({totalConUbicacion})
               </button>
               <button
                 type="button"
                 className={`btn btn-sm ${filtroUbicacion === 'sin' ? 'btn-warning' : 'btn-outline-warning'}`}
                 onClick={() => cambiarUbicacion('sin')}
               >
-                Sin ubicaciÃ³n ({totalSinUbicacion})
+                Sin ubicacion ({totalSinUbicacion})
               </button>
             </div>
 
@@ -206,13 +206,13 @@ export default function ClientesPage() {
                     onClick={() => setOrden(orden === 'asc' ? 'desc' : 'asc')}
                     title="Ordenar por nombre"
                   >
-                    Nombre {orden === 'asc' ? 'â–²' : 'â–¼'}
+                    Nombre {orden === 'asc' ? '' : ''}
                   </th>
                   <th>NIT</th>
-                  <th>TelÃ©fono</th>
-                  <th>DirecciÃ³n</th>
+                  <th>Telefono</th>
+                  <th>Direccion</th>
                   <th>Referencia</th>
-                  <th>UbicaciÃ³n</th>
+                  <th>Ubicacion</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -285,7 +285,7 @@ export default function ClientesPage() {
           {clientesFiltrados.length > POR_PAGINA && (
             <div className="d-flex justify-content-between align-items-center mt-3 flex-shrink-0">
               <small className="text-muted">
-                {inicio + 1}â€“{Math.min(inicio + POR_PAGINA, clientesFiltrados.length)} de{' '}
+                {inicio + 1} de {Math.min(inicio + POR_PAGINA, clientesFiltrados.length)} de{' '}
                 {clientesFiltrados.length}
               </small>
               <div className="d-flex align-items-center gap-2">
@@ -298,7 +298,7 @@ export default function ClientesPage() {
                   Anterior
                 </button>
                 <span className="small">
-                  PÃ¡gina {paginaActual} de {totalPaginas}
+                  Pagina {paginaActual} de {totalPaginas}
                 </span>
                 <button
                   type="button"

@@ -15,6 +15,7 @@ function RolFormularioPage() {
   const [descripcionRol, setDescripcionRol] = useState('')
   const [estado, setEstado] = useState(true)
   const [modulos, setModulos] = useState<ModuloPermiso[]>([])
+  const [busquedaModulo, setBusquedaModulo] = useState('')
 
   const [mensaje, setMensaje] = useState('')
   const [exito, setExito] = useState<boolean | null>(null)
@@ -210,7 +211,18 @@ function RolFormularioPage() {
 
             {/* ═══ TABLA DE CHECKBOXES ═══ */}
             <h5 className="mb-1">Permisos</h5>
-            
+
+            {/* BUSCADOR DE MODULOS */}
+            <div className="input-group mb-3">
+              <span className="input-group-text">Buscar módulo</span>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Escribe el nombre del módulo…"
+                value={busquedaModulo}
+                onChange={(e) => setBusquedaModulo(e.target.value)}
+              />
+            </div>
 
             <div className="table-responsive mb-4" style={{ maxHeight: '40vh', overflowY: 'auto' }}>
               <table className="table table-bordered align-middle permisos-table">
@@ -218,7 +230,7 @@ function RolFormularioPage() {
                   <tr>
                     <th style={{ width: '90px' }} className="text-center">Asignar</th>
                     <th>Módulo</th>
-                    <th className="text-center">Consultar</th>  
+                    <th className="text-center">Consultar</th>
                     <th className="text-center">Agregar</th>
                     <th className="text-center">Editar</th>
                     <th className="text-center">Anular</th>
@@ -232,59 +244,63 @@ function RolFormularioPage() {
                       </td>
                     </tr>
                   ) : (
-                    modulos.map((modulo) => (
-                      <tr
-                        key={modulo.codigoModulo}
-                        className={modulo.asignado ? '' : 'fila-no-asignada'}
-                      >
-                        <td className="text-center">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={modulo.asignado}
-                            onChange={() => toggleAsignado(modulo.codigoModulo)}
-                            title="Marcar para que este rol vea el módulo en su menú"
-                          />
-                        </td>
-                        <td>{modulo.nombre}</td>
-                        <td className="text-center">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={modulo.permiteConsultar}
-                            disabled={!modulo.asignado}
-                            onChange={() => togglePermiso(modulo.codigoModulo, 'permiteConsultar')}
-                          />
-                        </td>
-                        <td className="text-center">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={modulo.permiteAgregar}
-                            disabled={!modulo.asignado}
-                            onChange={() => togglePermiso(modulo.codigoModulo, 'permiteAgregar')}
-                          />
-                        </td>
-                        <td className="text-center">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={modulo.permiteEditar}
-                            disabled={!modulo.asignado}
-                            onChange={() => togglePermiso(modulo.codigoModulo, 'permiteEditar')}
-                          />
-                        </td>
-                        <td className="text-center">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={modulo.permiteAnular}
-                            disabled={!modulo.asignado}
-                            onChange={() => togglePermiso(modulo.codigoModulo, 'permiteAnular')}
-                          />
-                        </td>
-                      </tr>
-                    ))
+                    modulos
+                      .filter((m) =>
+                        m.nombre.toLowerCase().includes(busquedaModulo.toLowerCase())
+                      )
+                      .map((modulo) => (
+                        <tr
+                          key={modulo.codigoModulo}
+                          className={modulo.asignado ? '' : 'fila-no-asignada'}
+                        >
+                          <td className="text-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={modulo.asignado}
+                              onChange={() => toggleAsignado(modulo.codigoModulo)}
+                              title="Marcar para que este rol vea el módulo en su menú"
+                            />
+                          </td>
+                          <td>{modulo.nombre}</td>
+                          <td className="text-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={modulo.permiteConsultar}
+                              disabled={!modulo.asignado}
+                              onChange={() => togglePermiso(modulo.codigoModulo, 'permiteConsultar')}
+                            />
+                          </td>
+                          <td className="text-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={modulo.permiteAgregar}
+                              disabled={!modulo.asignado}
+                              onChange={() => togglePermiso(modulo.codigoModulo, 'permiteAgregar')}
+                            />
+                          </td>
+                          <td className="text-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={modulo.permiteEditar}
+                              disabled={!modulo.asignado}
+                              onChange={() => togglePermiso(modulo.codigoModulo, 'permiteEditar')}
+                            />
+                          </td>
+                          <td className="text-center">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={modulo.permiteAnular}
+                              disabled={!modulo.asignado}
+                              onChange={() => togglePermiso(modulo.codigoModulo, 'permiteAnular')}
+                            />
+                          </td>
+                        </tr>
+                      ))
                   )}
                 </tbody>
               </table>

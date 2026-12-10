@@ -251,6 +251,7 @@ export default function EditarProductoPage() {
                   name="unidadesCaja"
                   value={producto.unidadesCaja}
                   onChange={manejarCambio}
+                  onFocus={(e) => e.target.select()}
                   min="1"
                   required
                 />
