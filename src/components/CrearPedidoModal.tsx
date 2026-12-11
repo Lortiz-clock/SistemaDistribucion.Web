@@ -19,7 +19,7 @@ interface Props {
   nombreCliente: string
   onClose: () => void
   onExito: () => void
-  /** Cuando se pasa, el modal abre en modo ediciÃ³n con los datos del pedido existente */
+  /** Cuando se pasa, el modal abre en modo edición con los datos del pedido existente */
   pedidoExistente?: PedidoBuscar
 }
 
@@ -36,7 +36,7 @@ function colorPrecio(precio: number, sugerido: number, minimo: number): string {
 }
 
 function textoPrecio(precio: number, sugerido: number, minimo: number): string {
-  if (precio < minimo) return 'Por debajo del mÃ­nimo (rechazado)'
+  if (precio < minimo) return 'Por debajo del mínimo (rechazado)'
   if (precio >= sugerido) return 'Buen precio'
   return 'Por debajo del sugerido'
 }
@@ -82,7 +82,6 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
   const [error, setError] = useState<string | null>(null)
   const [resultado, setResultado] = useState<PedidoAgregarRespuesta | null>(null)
 
-
   useEffect(() => {
     void cargarProductos()
   }, [])
@@ -101,8 +100,9 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
             return { ...l, producto: { ...p, existenciaDisponible: p.existenciaDisponible + original } }
           }))
         }
+      } else {
+        setError(res.mensaje)
       }
-      else setError(res.mensaje)
     } catch (err) {
       setError(
         isAxiosError(err) && err.response?.data?.mensaje
@@ -160,7 +160,6 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
         setError(`La cantidad de ${l.producto.nombre} debe ser mayor a 0.`)
         return
       }
-      
       if (l.precioVenta <= 0) {
         setError(`El precio de ${l.producto.nombre} debe ser mayor a 0.`)
         return
@@ -224,22 +223,40 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
     <div className="modal d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
       <div className="modal-dialog modal-fullscreen">
         <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              {pedidoExistente ? 'Editar pedido' : '  '}{' '}
-              <span className="text-primary">{nombreCliente}</span>
-              {pedidoExistente && (
-                <span className="badge bg-info ms-2">#{pedidoExistente.encabezado.codigoPedido}</span>
-              )}
-            </h5>
-            <button type="button" className="btn-close" onClick={onClose} disabled={guardando} />
+          {/* ENCABEZADO */}
+          <div
+            className="modal-header py-3 px-4"
+            style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}
+          >
+            <div>
+              <div
+                className="small text-uppercase fw-semibold"
+                style={{ color: '#94a3b8', letterSpacing: '0.5px', fontSize: '0.75rem' }}
+              >
+                {pedidoExistente ? 'Editando pedido' : 'Nuevo pedido · Cliente'}
+              </div>
+              <div className="d-flex align-items-center gap-2 mt-1">
+                <h4 className="mb-0 fw-bold text-white">{nombreCliente}</h4>
+                {pedidoExistente && (
+                  <span className="badge rounded-pill bg-info text-dark px-3">
+                    #{pedidoExistente.encabezado.codigoPedido}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn-close btn-close-white"
+              onClick={onClose}
+              disabled={guardando}
+            />
           </div>
 
           <div className="modal-body">
             {resultado && (
               <div className="alert alert-success d-flex align-items-center gap-2">
                 <CheckCircle2 size={20} />
-                <div>Pedido #{resultado.codigoPedido} creado correctamente. Cerrando</div>
+                <div>Pedido #{resultado.codigoPedido} creado correctamente. Cerrando...</div>
               </div>
             )}
 
@@ -247,13 +264,19 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
 
             {!resultado && (
               <>
-                <div className="border-secondary rounded mb-3">
-                  <div className="p-3 bg-light">
-                    <div className="input-group shadow-sm rounded-pill overflow-hidden border"
-                    style={{backgroundColor: '"ffffff'}}
-                    > 
-                    {/*cambios en el buscador shadow agrega una sombra, rounded redondea los extermos, overflow osulta las esquinas que salen*/}
-                      <span className="d-flex align-items-center text-success ps-3 pe-1" style={{ backgroundColor: '#ffffff', color: '#198754' }}><Search size={18} /></span>
+                {/* BUSCADOR Y PRODUCTOS DISPONIBLES */}
+                <div className="rounded mb-3">
+                  <div className="p-3">
+                    <div
+                      className="input-group shadow-sm rounded-pill overflow-hidden border"
+                      style={{ backgroundColor: '#ffffff' }}
+                    >
+                      <span
+                        className="d-flex align-items-center text-success ps-3 pe-1"
+                        style={{ backgroundColor: '#ffffff', color: '#198754' }}
+                      >
+                        <Search size={18} />
+                      </span>
                       <input
                         type="text"
                         className="flex-grow-1 border-0 py-2 px-3"
@@ -261,9 +284,21 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         disabled={cargando}
+                        style={{ backgroundColor: '#ffffff', color: '#000000', outline: 'none' }}
                       />
+                      {busqueda && (
+                        <button
+                          type="button"
+                          className="border-0 bg-transparent text-muted pe-3"
+                          onClick={() => setBusqueda('')}
+                          title="Limpiar búsqueda"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
                   </div>
+
                   {cargando ? (
                     <div className="text-center text-muted py-3">
                       <span className="spinner-border spinner-border-sm me-2" />
@@ -276,109 +311,214 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
                           {busqueda ? 'No se encontraron productos con ese nombre.' : 'Todos los productos ya estan en el pedido.'}
                         </div>
                       ) : (
-                        <ul className="list-group list-group-flush">
+                        <div className="d-flex flex-column gap-2 px-3 pb-3">
                           {productosDisponibles.slice(0, 20).map((p) => (
-                            <li key={p.codigoProducto} className="list-group-item d-flex align-items-center justify-content-between py-2">
+                            <div
+                              key={p.codigoProducto}
+                              className="d-flex align-items-center justify-content-between p-3 rounded-3"
+                              style={{
+                                backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                                border: '1px solid rgba(255, 255, 255, 0.12)',
+                              }}
+                            >
                               <div>
-                                <div className="fw-semibold">{p.nombre}</div>
-                                <small className="text-muted">
-                                  Disponible:{''}
-                                  <span className={p.existenciaDisponible > 0 ? 'text-success' : 'text-danger fw-semibold'}> {/*color rojo para existencias en 0 */}
-                                    {p.existenciaDisponible} unidades   
-                                    </span>{''} 
-                                  · Sugerido: {formatearQ(p.precioSugerido)}
-                                </small>
+                                <div className="fw-semibold text-white">{p.nombre}</div>
+                                <div className="d-flex align-items-center gap-2 mt-2 small">
+                                  <span
+                                    className={`px-2 py-1 rounded-2 ${
+                                      p.existenciaDisponible > 0 ? 'text-success fw-bold' : 'text-danger fw-semibold'
+                                    }`}
+                                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.25)' }}
+                                  >
+                                    Disp: {p.existenciaDisponible} unid.
+                                  </span>
+
+                                  <span
+                                    className="px-2 py-1 rounded-2 text-info fw-semibold"
+                                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.25)' }}
+                                  >
+                                    {formatearQ(p.precioSugerido)}
+                                  </span>
+                                </div>
                               </div>
-                              <button className="btn btn-sm btn-success" onClick={() => agregarLinea(p)}>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-success rounded-pill px-3"
+                                onClick={() => agregarLinea(p)}
+                              >
                                 <Plus size={14} className="me-1" />
                                 Pedido
                               </button>
-                            </li>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       )}
                     </div>
                   )}
                 </div>
 
-                <label className="form-label fw-semibold">
-                  Lineas del pedido ({lineas.length})
-                </label>
+                {/* LÍNEAS DEL PEDIDO */}
+                <div className="d-flex align-items-center justify-content-between mb-2">
+                  <span className="fw-semibold text-white">Líneas del pedido</span>
+                  <span className="badge rounded-pill bg-success px-3">
+                    {lineas.length} {lineas.length === 1 ? 'producto' : 'productos'}
+                  </span>
+                </div>
+
                 {lineas.length === 0 ? (
-                  <div className="text-center text-muted py-3 border rounded small">
+                  <div
+                    className="text-center py-4 rounded-3 small mb-3"
+                    style={{
+                      color: '#94a3b8',
+                      backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                      border: '1px dashed rgba(255, 255, 255, 0.15)',
+                    }}
+                  >
                     No hay productos en el pedido. Agrega uno desde el buscador.
                   </div>
                 ) : (
-                  <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-                    <div className="table-responsive">
-                      <table className="table table-sm align-middle" style={{ backgroundColor: '#e8f4fd' }}>
-                        <thead>
-                          <tr style={{ verticalAlign: 'middle', backgroundColor: '#d6ecfa', color: '#000' }}>
-                            <th style={{ color: '#000' }}>Producto</th>
-                            <th style={{ minWidth: 140, color: '#000' }}>Tipo</th>
-                            <th style={{ minWidth: 95, color: '#000' }}>Cant.</th>
-                            <th style={{ minWidth: 190, color: '#000' }}>Precio</th>
-                            <th style={{ minWidth: 100, color: '#000' }}>Subtotal</th>
-                            <th style={{ width: 40 }} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {lineas.map((l, i) => {
-                            const fc = factorCaja(l.producto)
-                            const porCaja = l.modoCaja && fc > 1
-                            const precioMostrado = porCaja ? l.precioVenta * fc : l.precioVenta
-                            const sugMostrado = porCaja ? l.producto.precioSugerido * fc : l.producto.precioSugerido
-                            const minMostrado = porCaja ? l.producto.precioMinimo * fc : l.producto.precioMinimo
-                            const color = colorPrecio(precioMostrado, sugMostrado, minMostrado)
-                            const texto = textoPrecio(precioMostrado, sugMostrado, minMostrado)
-                            return (
-                              <tr key={l.producto.codigoProducto} style={{ backgroundColor: '#e8f4fd' }}>
-                                <td style={{ backgroundColor: '#e8f4fd' }}>
-                                  <div className="fw-semibold small" style={{ color: '#000' }}>{l.producto.nombre}</div>
-                                  <small style={{ color: '#333' }}>
-                                    Disp: {porCaja
-                                      ? `${Math.floor(Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) / fc)} cajas (${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) % fc} und)`
-                                      : `${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0))} unidades`} | Sug: {formatearQ(sugMostrado)}{porCaja ? '/caja' : '/und'}
-                                  </small>
-                                </td>
-                                <td style={{ backgroundColor: '#e8f4fd' }}>
-                                  {fc > 1 ? (
-                                    <select className="form-select form-select-sm" style={{ width: "100%", minWidth: 120, backgroundColor: '#fff', color: '#000' }} value={porCaja ? 'caja' : 'unidad'} onChange={e => {
-                                      const esCaja = e.target.value === 'caja'
-                                      actualizarLinea(i, { modoCaja: esCaja, cantidad: esCaja ? fc : 1 })
-                                    }}>
-                                      <option value="unidad">Unidad</option>
-                                      <option value="caja">Caja ({fc})</option>
-                                    </select>
-                                  ) : <span className="small" style={{ color: '#333' }}>Unidad</span>}
-                                </td>
-                                <td style={{ backgroundColor: '#e8f4fd' }}>
-                                  <input type="number" className="form-control form-control-sm" style={{ width: "100%", minWidth: 75, backgroundColor: '#fff', color: '#000' }} min={1}
-                                    max={porCaja ? Math.floor(l.producto.existenciaDisponible / fc) : l.producto.existenciaDisponible}
-                                    value={porCaja ? (Math.round(l.cantidad / fc) || '') : (l.cantidad || '')}
-                                    onChange={(e) => { const raw = e.target.value; const v = raw === '' ? 0 : parseInt(raw, 10); actualizarLinea(i, { cantidad: porCaja ? (Number.isNaN(v) ? 0 : v * fc) : (Number.isNaN(v) ? 0 : v) }) }} />
-                                  <div style={{ minHeight: 18 }}><small style={{ color: '#333' }}>{porCaja ? `${l.cantidad} und` : ""}</small></div>
-                                </td>
-                                <td style={{ backgroundColor: '#e8f4fd' }}>
-                                  <div className="d-flex align-items-center gap-1">
-                                    <input type="number" step="0.01" className="form-control form-control-sm" style={{ width: "100%", minWidth: 110, backgroundColor: '#fff', color: '#000' }} min={0}
-                                      value={precioMostrado === 0 ? '' : Number(precioMostrado.toFixed(2))}
-                                      onChange={(e) => { const raw = e.target.value; const v = raw === '' ? 0 : parseFloat(raw); actualizarLinea(i, { precioVenta: porCaja ? (Number.isNaN(v) ? 0 : v / fc) : (Number.isNaN(v) ? 0 : v) }) }} />
-                                    <div className="rounded-circle flex-shrink-0" style={{ width: 14, height: 14, backgroundColor: color, boxShadow: `0 0 6px ${color}80` }} title={texto} />
-                                  </div>
-                                  <div style={{ minHeight: 18 }}><small style={{ color: '#333' }}>{porCaja ? `${formatearQ(l.precioVenta)}/und` : texto}</small></div>
-                                </td>
-                                <td className="fw-semibold" style={{ backgroundColor: '#e8f4fd', color: '#000' }}>{formatearQ(l.cantidad * l.precioVenta)}</td>
-                                <td style={{ backgroundColor: '#e8f4fd' }}><button className="btn btn-sm btn-danger p-1" onClick={() => quitarLinea(i)}><Trash2 size={14} /></button></td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                  <div className="d-flex flex-column gap-2 mb-3" style={{ maxHeight: 280, overflowY: 'auto' }}>
+                    {lineas.map((l, i) => {
+                      const fc = factorCaja(l.producto)
+                      const porCaja = l.modoCaja && fc > 1
+                      const precioMostrado = porCaja ? l.precioVenta * fc : l.precioVenta
+                      const sugMostrado = porCaja ? l.producto.precioSugerido * fc : l.producto.precioSugerido
+                      const minMostrado = porCaja ? l.producto.precioMinimo * fc : l.producto.precioMinimo
+                      const color = colorPrecio(precioMostrado, sugMostrado, minMostrado)
+                      const texto = textoPrecio(precioMostrado, sugMostrado, minMostrado)
+
+                      return (
+                        <div
+                          key={l.producto.codigoProducto}
+                          className="p-3 rounded-3"
+                          style={{
+                            backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                          }}
+                        >
+                          {/* Fila superior: Nombre + Botón eliminar */}
+                          <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                              <div className="fw-semibold text-white">{l.producto.nombre}</div>
+                              <small style={{ color: '#94a3b8' }}>
+                                Disp: {porCaja
+                                  ? `${Math.floor(Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) / fc)} cajas (${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0)) % fc} und)`
+                                  : `${Math.max(0, l.producto.existenciaDisponible - (l.cantidadOriginal ?? 0))} und`}{' '}
+                                · Sug: {formatearQ(sugMostrado)}{porCaja ? '/caja' : '/und'}
+                              </small>
+                            </div>
+
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger rounded-circle p-1 d-flex align-items-center justify-content-center"
+                              style={{ width: 30, height: 30 }}
+                              onClick={() => quitarLinea(i)}
+                              title="Quitar producto"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+
+                          {/* Fila inferior: 4 controles compactos */}
+                          <div
+                            className="row g-2 align-items-end pt-2"
+                            style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}
+                          >
+                            {/* 1. Tipo */}
+                            <div className="col-6 col-sm-3">
+                              <label className="small d-block mb-1" style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+                                Tipo
+                              </label>
+                              {fc > 1 ? (
+                                <select
+                                  className="w-100 rounded-2 border-0 px-2 py-1"
+                                  style={{ backgroundColor: '#ffffff', color: '#000000', fontSize: '0.875rem' }}
+                                  value={porCaja ? 'caja' : 'unidad'}
+                                  onChange={(e) => {
+                                    const esCaja = e.target.value === 'caja'
+                                    actualizarLinea(i, { modoCaja: esCaja, cantidad: esCaja ? fc : 1 })
+                                  }}
+                                >
+                                  <option value="unidad">Unidad</option>
+                                  <option value="caja">Caja ({fc})</option>
+                                </select>
+                              ) : (
+                                <div className="small text-white fw-semibold py-1">Unidad</div>
+                              )}
+                            </div>
+
+                            {/* 2. Cantidad */}
+                            <div className="col-6 col-sm-3">
+                              <label className="small d-block mb-1" style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+                                Cant. {porCaja && `(${l.cantidad} und)`}
+                              </label>
+                              <input
+                                type="number"
+                                className="w-100 rounded-2 border-0 px-2 py-1"
+                                style={{ backgroundColor: '#ffffff', color: '#000000', fontSize: '0.875rem', outline: 'none' }}
+                                min={1}
+                                max={porCaja ? Math.floor(l.producto.existenciaDisponible / fc) : l.producto.existenciaDisponible}
+                                value={porCaja ? (Math.round(l.cantidad / fc) || '') : (l.cantidad || '')}
+                                onChange={(e) => {
+                                  const raw = e.target.value
+                                  const v = raw === '' ? 0 : parseInt(raw, 10)
+                                  actualizarLinea(i, {
+                                    cantidad: porCaja ? (Number.isNaN(v) ? 0 : v * fc) : (Number.isNaN(v) ? 0 : v),
+                                  })
+                                }}
+                              />
+                            </div>
+
+                            {/* 3. Precio + Semáforo */}
+                            <div className="col-7 col-sm-4">
+                              <label
+                                className="small d-flex align-items-center justify-content-between mb-1"
+                                style={{ color: '#94a3b8', fontSize: '0.75rem' }}
+                              >
+                                <span>Precio</span>
+                                <span style={{ color, fontSize: '0.7rem' }}>
+                                  {porCaja ? `${formatearQ(l.precioVenta)}/u` : texto}
+                                </span>
+                              </label>
+                              <div className="d-flex align-items-center gap-2">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  className="w-100 rounded-2 border-0 px-2 py-1"
+                                  style={{ backgroundColor: '#ffffff', color: '#000000', fontSize: '0.875rem', outline: 'none' }}
+                                  min={0}
+                                  value={precioMostrado === 0 ? '' : Number(precioMostrado.toFixed(2))}
+                                  onChange={(e) => {
+                                    const raw = e.target.value
+                                    const v = raw === '' ? 0 : parseFloat(raw)
+                                    actualizarLinea(i, {
+                                      precioVenta: porCaja ? (Number.isNaN(v) ? 0 : v / fc) : (Number.isNaN(v) ? 0 : v),
+                                    })
+                                  }}
+                                />
+                                <div
+                                  className="rounded-circle flex-shrink-0"
+                                  style={{ width: 12, height: 12, backgroundColor: color, boxShadow: `0 0 6px ${color}` }}
+                                  title={texto}
+                                />
+                              </div>
+                            </div>
+
+                            {/* 4. Subtotal */}
+                            <div className="col-5 col-sm-2 text-end">
+                              <div className="small mb-1" style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+                                Subtotal
+                              </div>
+                              <div className="fw-bold text-info py-1">{formatearQ(l.cantidad * l.precioVenta)}</div>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
                 )}
 
+                {/* OBSERVACIONES */}
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Observaciones (opcional)</label>
                   <textarea
@@ -394,30 +534,51 @@ export function CrearPedidoModal({ codigoCliente, nombreCliente, onClose, onExit
             )}
           </div>
 
-          <div className="modal-footer d-flex justify-content-between align-items-center">
-            <div className="d-flex align-items-center gap-3">
-              <div className="rounded px-3 py-2 shadow-sm" style={{ backgroundColor: '#ffffff', border: '1px solid #ced4da' }}>
-                <span className="fw-bold me-2" style={{ color: '#212529' }}>Total del pedido:</span>
-                <span className="h5 mb-0 fw-bold" style={{ color: '#212529' }}>{formatearQ(total)}</span>
+          {/* PIE DEL MODAL */}
+          <div
+            className="modal-footer d-flex justify-content-between align-items-center py-3 px-4"
+            style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}
+          >
+            <div>
+              <div
+                className="small text-uppercase fw-semibold"
+                style={{ color: '#94a3b8', letterSpacing: '0.5px', fontSize: '0.7rem' }}
+              >
+                Total del pedido
               </div>
-              <button type="button" className="btn btn-outline-secondary" onClick={onClose} disabled={guardando}>
-                {resultado ? 'Cerrar' : 'Cancelar'}
-              </button>
+              <div className="fs-4 fw-bold text-white">{formatearQ(total)}</div>
             </div>
-            {!resultado && (
+
+            <div className="d-flex align-items-center gap-2">
               <button
                 type="button"
-                className="btn btn-primary"
-                onClick={guardar}
-                disabled={guardando || lineas.length === 0}
+                className="btn btn-outline-light rounded-pill px-4"
+                onClick={onClose}
+                disabled={guardando}
               >
-                {guardando ? (
-                  <><span className="spinner-border spinner-border-sm me-1" />Guardandoâ€¦</>
-                ) : (
-                  pedidoExistente ? 'Guardar cambios' : 'Guardar pedido'
-                )}
+                {resultado ? 'Cerrar' : 'Cancelar'}
               </button>
-            )}
+
+              {!resultado && (
+                <button
+                  type="button"
+                  className="btn btn-success rounded-pill px-4 fw-semibold"
+                  onClick={guardar}
+                  disabled={guardando || lineas.length === 0}
+                >
+                  {guardando ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" />
+                      Guardando...
+                    </>
+                  ) : pedidoExistente ? (
+                    'Guardar cambios'
+                  ) : (
+                    'Guardar pedido'
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

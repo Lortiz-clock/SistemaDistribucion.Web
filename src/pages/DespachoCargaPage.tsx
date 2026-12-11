@@ -4,7 +4,7 @@ import { jsPDF } from 'jspdf'
 import autoTable, { type CellHookData } from 'jspdf-autotable'
 import { asignarDespacho, confirmarCargaDespacho, consultarRepartidores, desasignarDespacho, obtenerCarga } from '../services/operacionesPedidoService'
 import { buscarPedido, obtenerProductosConStock } from '../services/pedidosService'
-import type { PedidoOperacion } from '../interfaces/OperacionesPedido'
+import type { PedidoOperacion, LineaNoDespachada } from '../interfaces/OperacionesPedido'
 import type { PedidoDetalle } from '../interfaces/PedidoConsulta'
 import type { PedidoBuscar } from '../interfaces/PedidoBuscar'
 import type { RepartidorConsulta } from '../interfaces/RepartidorConsulta'
@@ -79,7 +79,32 @@ export default function DespachoCargaPage() {
     setOcupado(true)
     try {
       const r = await confirmarCargaDespacho(codigoDespacho)
-      setMsg(r.mensaje || '')
+      if (r.exito && r.datos) {
+        const d = r.datos
+        let mensaje = `Carga confirmada. Pedidos cargados: ${d.pedidosCargados}`
+        if (d.pedidosSinStock > 0) mensaje += `, Pedidos sin stock: ${d.pedidosSinStock}`
+        if (d.lineasExcluidas > 0) mensaje += `, Líneas excluidas: ${d.lineasExcluidas}`
+        setMsg(mensaje)
+
+        if (d.lineasNoDespachadas.length > 0) {
+          const lineasPorPedido = d.lineasNoDespachadas.reduce((acc: Record<number, LineaNoDespachada[]>, l) => {
+            if (!acc[l.codigoPedido]) acc[l.codigoPedido] = []
+            acc[l.codigoPedido].push(l)
+            return acc
+          }, {})
+
+          let detalleMsg = '\n\nDetalle de líneas no despachadas:\n'
+          for (const [pedido, lineas] of Object.entries(lineasPorPedido)) {
+            detalleMsg += `Pedido ${pedido}:\n`
+            for (const l of lineas) {
+              detalleMsg += `  - ${l.nombre} (req: ${l.cantidadRequerida}, stock: ${l.stockFisicoDisponible}) [${l.motivo}]\n`
+            }
+          }
+          setMsg(prev => prev + detalleMsg)
+        }
+      } else {
+        setMsg(r.mensaje || 'Error al confirmar carga')
+      }
       await cargar()
     } catch (error: any) {
       setMsg(isAxiosError(error) && error.response?.data?.mensaje

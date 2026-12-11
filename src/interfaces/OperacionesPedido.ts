@@ -4,6 +4,21 @@ export interface PedidoOperacion {
   codigoEstadoPedido: number; nombreEstado: string; codigoEmpleado: number; nombreVendedor: string; codigoRepartidor?: number | null; nombreRepartidor?: string; codigoDespacho?: number | null; estadoDespacho?: string;
   totalVenta: number; totalUnidades: number; observaciones: string;
 }
+export interface ConfirmarCargaDespachoResultado {
+  codigoDespacho: number;
+  pedidosCargados: number;
+  pedidosSinStock: number;
+  lineasExcluidas: number;
+  lineasNoDespachadas: LineaNoDespachada[];
+}
+export interface LineaNoDespachada {
+  codigoPedido: number;
+  codigoProducto: number;
+  nombre: string;
+  cantidadRequerida: number;
+  stockFisicoDisponible: number;
+  motivo: string;
+}
 export interface ComisionEntrega { codigoComisionEntrega: number; porcentajeMinimo: number; porcentajeMaximo?: number | null; montoPago: number; estado: boolean; }
 export interface ReporteVendedor { codigoEmpleado: number; nombreEmpleado: string; ventaTotal: number; utilidadTotal: number; pedidosEntregados: number; totalPedidos: number; porcentajeEntrega: number; comision: number; }
 export interface DashboardVendedorItem { codigoEmpleado: number; nombreEmpleado: string; ventaTotal: number; ventaDia: number; utilidadReferencia: number; utilidadReal: number; utilidadDia: number; utilidadPerdida: number; montoRechazadoDevuelto: number; totalPedidos: number; pedidosRechazados: number; pedidosLiquidados: number; pedidosEntregados: number; clientesNoVisitados: number; }

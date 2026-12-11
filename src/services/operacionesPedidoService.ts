@@ -1,12 +1,12 @@
 ﻿import api from './api'
 import type { RespuestaApi } from '../interfaces/RespuestaApi'
-import type { PedidoOperacion, ComisionEntrega, ReporteVendedor, DashboardVendedorItem, FacturaFEL, FacturaFELImpresion, LiquidacionResultado, DespachoPendienteLiquidacion, LiquidacionDespachoDetalle, LiquidacionHistorial, LiquidacionDetalle } from '../interfaces/OperacionesPedido'
+import type { PedidoOperacion, ComisionEntrega, ReporteVendedor, DashboardVendedorItem, FacturaFEL, FacturaFELImpresion, LiquidacionResultado, DespachoPendienteLiquidacion, LiquidacionDespachoDetalle, LiquidacionHistorial, LiquidacionDetalle, ConfirmarCargaDespachoResultado } from '../interfaces/OperacionesPedido'
 
 export const obtenerPreparacion = async () => (await api.get<RespuestaApi<PedidoOperacion[]>>('/api/OperacionesPedido/Preparacion')).data
 export const confirmarPreparado = async (codigoPedido: number) => (await api.post<RespuestaApi<boolean>>(`/api/OperacionesPedido/Preparacion/${codigoPedido}/Confirmar`)).data
 export const obtenerCarga = async () => (await api.get<RespuestaApi<PedidoOperacion[]>>('/api/OperacionesPedido/Carga')).data
 export const asignarDespacho = async (payload: { codigoRepartidor: number; pedidos: number[] }) => (await api.post<RespuestaApi<number>>('/api/OperacionesPedido/Despacho/Asignar', payload)).data
-export const confirmarCargaDespacho = async (codigoDespacho: number) => (await api.post<RespuestaApi<number>>(`/api/OperacionesPedido/Despacho/${codigoDespacho}/ConfirmarCarga`)).data
+export const confirmarCargaDespacho = async (codigoDespacho: number) => (await api.post<RespuestaApi<ConfirmarCargaDespachoResultado>>(`/api/OperacionesPedido/Despacho/${codigoDespacho}/ConfirmarCarga`)).data
 export const desasignarDespacho = async (pedidos: number[]) => (await api.post<RespuestaApi<number>>('/api/OperacionesPedido/Despacho/Desasignar', { pedidos })).data
 export const obtenerMiRepartidor = async () => (await api.get<RespuestaApi<number | null>>('/api/OperacionesPedido/MiRepartidor')).data
 export const obtenerMisEntregas = async (codigoRepartidor?: number) => (await api.get<RespuestaApi<PedidoOperacion[]>>('/api/OperacionesPedido/MisEntregas', { params: codigoRepartidor ? { codigoRepartidor } : undefined })).data
