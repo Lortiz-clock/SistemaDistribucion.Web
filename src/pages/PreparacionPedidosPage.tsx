@@ -94,7 +94,11 @@ export default function PreparacionPedidosPage() {
         const agrupado = new Map<number, { nombre: string; unidadesCaja: number; cantidad: number; precio: number }>()
         for (const d of (pedido.detalle || [])) {
           const unidadesCaja = d.unidadesCaja || unidadesPorProducto.get(d.codigoProducto) || 0
-          const cantidadLinea = d.cantidadEntregada ?? d.cantidad
+          const cantidadLinea =
+            (Number(d.cantidadContable) || 0) +
+            (Number(d.cantidadNoContable) || 0)
+
+          if (cantidadLinea <= 0) continue
           const actual = agrupado.get(d.codigoProducto)
           if (actual) {
             actual.cantidad += cantidadLinea
