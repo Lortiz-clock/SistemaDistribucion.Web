@@ -177,7 +177,7 @@ function Layout() {
     const aplicarEtiquetasMoviles = () => {
       const tablas = document.querySelectorAll('.layout-content table.table:not(.no-mobile-card)')
       tablas.forEach((tabla) => {
-        const headers = Array.from(tabla.querySelectorAll(':scope > thead > th')).map((th) =>
+        const headers = Array.from(tabla.querySelectorAll(':scope > thead > tr > th')).map((th) =>
           (th.textContent || '').replace(/\s+/g, ' ').trim()
         )
         tabla.querySelectorAll(':scope > tbody > tr').forEach((tr) => {
@@ -229,8 +229,89 @@ function Layout() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span key={i} className="snow" style={{ left: `${Math.random() * 100}%`, animationDuration: `${5 + Math.random() * 5}s`, fontSize: `${10 + Math.random() * 10}px` }}>❄</span>
       ))}
-      <aside className={`layout-sidebar ${menuAbierto ? 'abierto' : ''}`}>
-        <h4 className="layout-sidebar-title">Distribución</h4>
+      <aside className={`layout-sidebar ${menuAbierto ? 'abierto' : ''}`}
+        style={{ backgroundColor:'#0f172a',
+          borderRight:'1px solid rgba(255, 255, 255, 0.08)'
+        }}
+      >
+        <div
+          className="d-flex align-items-center gap-3 px-3 py-3 mb-2"
+          style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}
+        >
+          <div
+            id="logo-camion-box"
+            className="flex-shrink-0"
+            style={{
+              width: 46,
+              height: 46,
+              background: 'transparent',
+              boxShadow: 'none',
+            }}
+          >
+            <svg
+              width="46"
+              height="46"
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="brandBg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#1e3a8a" />
+                  <stop offset="55%" stopColor="#0f172a" />
+                  <stop offset="100%" stopColor="#064e3b" />
+                </linearGradient>
+                <linearGradient id="brandBorder" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#60a5fa" />
+                  <stop offset="100%" stopColor="#34d399" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M24 3L42 13V35L24 45L6 35V13L24 3Z"
+                fill="url(#brandBg)"
+                stroke="url(#brandBorder)"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M24 7.5L38 15.2V32.8L24 40.5L10 32.8V15.2L24 7.5Z"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth="1"
+              />
+              <path
+                d="M14 31.5H31L34 29"
+                stroke="#34d399"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <text
+                x="24"
+                y="26.5"
+                textAnchor="middle"
+                fill="#ffffff"
+                style={{
+                  fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                  fontWeight: 900,
+                  fontSize: '13.5px',
+                  fontStyle: 'italic',
+                  letterSpacing: '-0.5px',
+                }}
+              >
+                4<tspan fill="#34d399">×</tspan>4
+              </text>
+            </svg>
+          </div>
+
+          <div style={{ lineHeight: 1.2 }}>
+            <div className="fw-bold text-white fs-5" style={{ letterSpacing: '-0.3px' }}>
+              Distribuidora
+            </div>
+            <small style={{ color: '#94a3b8', fontSize: '0.72rem' }}>
+              Sistema de Gestión de Ventas
+            </small>
+          </div>
+        </div>
         <nav className="nav flex-column">
 
           {grupos.map((grupo, i) => {

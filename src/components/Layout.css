@@ -21,6 +21,22 @@ html, body {
   color: white;
   padding: 20px 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.layout-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.layout-sidebar::-webkit-scrollbar {
+  background: transparent;
+}
+
+.layout-sidebar::webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px
 }
 
 .layout-sidebar-title {
@@ -55,9 +71,11 @@ html, body {
 
 .layout-nav-link.active,
 .layout-submenu-link.active {
-  background: linear-gradient(90deg, rgba(74, 132, 199, 0.20), rgba(74, 132, 199, 0.04));
+  background: rgba(59, 130, 246, 0.16), !important;
   color: #ffffff !important;
-  box-shadow: inset 3px 0 0 var(--acento);
+  font-weight: 600;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  box-shadow: none !important;
 }
 
 /* ????????? ACORDE??N ????????? */
@@ -313,4 +331,13 @@ html, body {
 .panel-notificaciones .list-group-item { border:0 !important; border-bottom:1px solid #eee !important; padding:.75rem .9rem; }
 .notificacion-card { border-radius:8px !important; margin:6px !important; box-shadow:0 2px 6px rgba(0,0,0,.06); }
 
+#logo-camion-box {
+  display:grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+}
 
+#logo-camion-box scg {
+  margin: 0 !important;
+  transform: none !important;
+}

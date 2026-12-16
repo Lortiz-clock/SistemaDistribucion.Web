@@ -543,7 +543,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.65rem;
   }
 
   .layout-content [class*="-card-header"] .d-flex {
@@ -566,13 +566,15 @@
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr,
   .layout-content .table:not(.no-mobile-card) > tfoot > tr {
-    display: block;
-    background-color: var(--t-fila);
-    border: 1px solid rgba(148, 163, 184, 0.10);
-    border-radius: 12px;
-    margin-bottom: 12px;
-    padding: 12px 16px 14px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: linear-gradient(180deg, rgba(30, 44, 70, 0.95) 0%, var(--t-fila) 100%) !important;
+    border: 1px solid rgba(96, 165, 250, 0.22);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr:hover > td,
@@ -587,28 +589,36 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    width:100%;
     background-color: transparent;
     border: none !important;
+    border-bottom:1px solid rgba(148, 163, 184, 0.08);
     border-radius: 0 !important;
-    padding: 8px 0;
+    padding: 7px 0;
     white-space: normal;
     text-align: right;
     line-height: 1.35;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td::before,
   .layout-content .table:not(.no-mobile-card) > tfoot > tr > td::before,
   .layout-content .table:not(.no-mobile-card) > tfoot > tr > th::before {
     content: attr(data-label);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--t-suave);
     text-align: left;
     flex-shrink: 0;
+  }
+
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label=""],
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:not([data-label]) {
+    justify-content: flex-start;
+    text-align: left;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label=""]::before,
@@ -618,31 +628,37 @@
     content: none;
   }
 
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:empty {
+    display: none;
+  }
+
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td:first-child {
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 0 0 10px !important;
-    margin-bottom: 8px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(96, 165, 250, 0.2) !important;
     text-align: left;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     color: #ffffff;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td:first-child::before {
-    display: block;
-    margin-bottom: 2px;
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
-    color: var(--t-suave);
+    color: #93c5fd;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[colspan],
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.sin-registros {
     display: block;
     text-align: center;
-    padding: 12px 0 !important;
+    border-bottom: none !important;
+    padding: 14px 0 !important;
   }
+
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[colspan]::before,
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.sin-registros::before {
     content: none;
@@ -650,24 +666,32 @@
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.col-acciones,
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="Acciones"],
-  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"] {
-    flex-direction: column;
-    align-items: stretch;
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"],
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:last-child {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: stretch;
+    align-items: center;
     gap: 8px;
-    padding-top: 12px;
-    margin-top: 4px;
-    border-top: 1px dashed rgba(148, 163, 184, 0.18) !important;
+    padding: 12px 0 0 !important;
+    margin-top: 6px;
+    border-bottom: none !important;
+    border-top: 1px dashed rgba(148, 163, 184, 0.22) !important;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.col-acciones::before,
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="Acciones"]::before,
-  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"]::before {
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"]::before,
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:last-child::before {
     content: none;
   }
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.col-acciones .d-flex,
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="Acciones"] .d-flex,
-  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"] .d-flex {
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"] .d-flex,
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:last-child .d-flex {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     width: 100%;
@@ -676,16 +700,16 @@
 
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td.col-acciones .btn,
   .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="Acciones"] .btn,
-  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"] .btn {
-    flex: 1 1 0;
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td[data-label="ACCIONES"] .btn,
+  .layout-content .table:not(.no-mobile-card) > tbody > tr > td:last-child .btn {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 38px;
+    border-radius: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-weight: 600;
     white-space: nowrap;
   }
 }
-
-
-
-
-
